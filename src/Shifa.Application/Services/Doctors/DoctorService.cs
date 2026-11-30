@@ -1,4 +1,5 @@
 ﻿using Shifa.Application.DTOs.Doctors;
+using Shifa.Application.Exceptions;
 using Shifa.Application.Interfaces.Doctors;
 
 namespace Shifa.Application.Services.Doctors;
@@ -22,8 +23,7 @@ public class DoctorService : IDoctorService
         CreateDoctorProfileRequest request)
     {
         if (await _repository.GetByUserIdAsync(userId) is not null)
-            throw new InvalidOperationException(
-                "Doctor profile already exists.");
+            throw new ConflictException("Doctor profile already exists.");
 
         if (await _repository.LicenseNumberExistsAsync(request.LicenseNumber))
             throw new InvalidOperationException(

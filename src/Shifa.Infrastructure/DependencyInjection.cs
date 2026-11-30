@@ -8,6 +8,7 @@ using Shifa.Application.Interfaces.Appointments;
 using Shifa.Application.Interfaces.Authentication;
 using Shifa.Application.Interfaces.Doctors;
 using Shifa.Application.Interfaces.MedicalRecords;
+using Shifa.Application.Interfaces.Patients;
 using Shifa.Application.Interfaces.Permissions;
 using Shifa.Application.Interfaces.Storage;
 using Shifa.Application.Interfaces.Users;
@@ -15,6 +16,7 @@ using Shifa.Application.Services.Admin;
 using Shifa.Application.Services.Appointments;
 using Shifa.Application.Services.Doctors;
 using Shifa.Application.Services.MedicalRecords;
+using Shifa.Application.Services.Patients;
 using Shifa.Application.Services.Permissions;
 using Shifa.Application.Services.Users;
 using Shifa.Infrastructure.Authentication;
@@ -24,6 +26,7 @@ using Shifa.Infrastructure.Repositories.Admin;
 using Shifa.Infrastructure.Repositories.Appointments;
 using Shifa.Infrastructure.Repositories.Doctors;
 using Shifa.Infrastructure.Repositories.MedicalRecords;
+using Shifa.Infrastructure.Repositories.Patients;
 using Shifa.Infrastructure.Repositories.Permissions;
 using Shifa.Infrastructure.Repositories.Users;
 using Shifa.Infrastructure.Storage;
@@ -88,6 +91,10 @@ public static class DependencyInjection
         // Users
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserService, UserService>();
+
+        // Patients
+        services.AddScoped<IPatientRepository, PatientRepository>();
+        services.AddScoped<IPatientService, PatientService>();
 
         // Doctors
         services.AddScoped<IDoctorRepository, DoctorRepository>();

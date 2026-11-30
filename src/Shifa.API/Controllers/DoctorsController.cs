@@ -18,6 +18,7 @@ public class DoctorsController : ControllerBase
         _doctorService = doctorService;
     }
 
+    [Authorize(Roles = "Doctor")]
     [HttpGet("me")]
     public async Task<IActionResult> GetMyProfile()
     {
@@ -34,6 +35,7 @@ public class DoctorsController : ControllerBase
         return Ok(profile);
     }
 
+    [Authorize(Roles = "Doctor")]
     [HttpPost("profile")]
     [Authorize(Roles = "Patient")]
     public async Task<IActionResult> CreateProfile(

@@ -23,7 +23,7 @@ public class MedicalFilesController : ControllerBase
     [RequestSizeLimit(21 * 1024 * 1024)]
     public async Task<IActionResult> Upload(
         int recordId,
-        [FromForm] IFormFile file,
+        IFormFile file,
         CancellationToken cancellationToken)
     {
         if (file == null || file.Length == 0)

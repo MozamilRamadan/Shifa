@@ -34,6 +34,7 @@ public class DoctorConfiguration : IEntityTypeConfiguration<Doctor>
         builder.Property(d => d.ApplicationStatus)
             .IsRequired()
             .HasConversion<int>()
-            .HasDefaultValue(DoctorApplicationStatus.Pending);
+            .HasDefaultValue(DoctorApplicationStatus.Pending)
+            .HasSentinel(DoctorApplicationStatus.Pending);
     }
 }
