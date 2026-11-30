@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Shifa.Application.DTOs.Authentication;
 using Shifa.Application.Interfaces.Authentication;
+using Shifa.Domain.Entities.Patients;
 using Shifa.Infrastructure.Identity;
 using Shifa.Infrastructure.Persistence;
 
@@ -95,6 +96,7 @@ public class AuthenticationService : IAuthenticationService
         };
     }
 
+
     public async Task<AuthenticationResponse> RegisterAsync(
         RegisterRequest request)
     {
@@ -115,6 +117,10 @@ public class AuthenticationService : IAuthenticationService
             IsActive = true
         };
 
+        // Keep user, role, patient profile and refresh token in one transaction.
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
         var result = await _userManager.CreateAsync(
             user,
             request.Password);
@@ -127,18 +133,23 @@ public class AuthenticationService : IAuthenticationService
 
             throw new InvalidOperationException(errors);
         }
+
         var roleResult = await _userManager.AddToRoleAsync(user, "Patient");
 
         if (!roleResult.Succeeded)
         {
-            await _userManager.DeleteAsync(user);
-
             var errors = string.Join(
                 "; ",
                 roleResult.Errors.Select(error => error.Description));
 
             throw new InvalidOperationException(errors);
         }
+
+        // Create the patient's profile.
+        _context.Patients.Add(new Patient
+        {
+            UserId = user.Id
+        });
 
         var roles = await _userManager.GetRolesAsync(user);
 
@@ -158,7 +169,10 @@ public class AuthenticationService : IAuthenticationService
         };
 
         _context.RefreshTokens.Add(refreshTokenEntity);
+
         await _context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
 
         return new AuthenticationResponse
         {
@@ -174,6 +188,7 @@ public class AuthenticationService : IAuthenticationService
             RefreshTokenExpiresAt = refreshTokenEntity.ExpiresAt
         };
     }
+
 
     public async Task<AuthenticationResponse?> RefreshTokenAsync(
         RefreshTokenRequest request)

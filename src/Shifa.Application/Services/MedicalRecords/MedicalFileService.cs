@@ -162,9 +162,16 @@ public class MedicalFileService : IMedicalFileService
         }
         catch
         {
-            await _storageService.DeleteAsync(
-                storageResult.StorageIdentifier,
-                cancellationToken);
+            try
+            {
+                await _storageService.DeleteAsync(
+                    storageResult.StorageIdentifier,
+                    CancellationToken.None);
+            }
+            catch
+            {
+                // Cleanup failed. Preserve the original exception.
+            }
 
             throw;
         }

@@ -94,11 +94,16 @@ public class CloudinaryFileStorageService : IFileStorageService
                 "Storage identifier is required.",
                 nameof(storageIdentifier));
 
-        var fileUrl = _cloudinary.Api.Url
-            .ResourceType("raw")
-            .Type("authenticated")
-            .Signed(true)
-            .BuildUrl(storageIdentifier);
+        var fileUrl = _cloudinary.DownloadPrivate(
+            storageIdentifier,
+            attachment: true,
+            format: "pdf",
+            type: "authenticated",
+            expiresAt: DateTimeOffset.UtcNow
+                .AddMinutes(5)
+                .ToUnixTimeSeconds(),
+            resourceType: "raw");
+
 
         using var response = await _httpClient.GetAsync(
             fileUrl,
