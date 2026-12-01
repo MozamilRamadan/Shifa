@@ -61,4 +61,71 @@ public class DoctorRepository : IDoctorRepository
         return _context.Doctors
             .AnyAsync(d => d.LicenseNumber == licenseNumber);
     }
+
+
+    public async Task<PagedDoctorsResponse> SearchAsync(
+        string? searchTerm,
+        string? specialization,
+        int pageNumber,
+        int pageSize)
+    {
+        var query =
+            from doctor in _context.Doctors.AsNoTracking()
+            join user in _context.Users.AsNoTracking()
+                on doctor.UserId equals user.Id
+            where doctor.ApplicationStatus == DoctorApplicationStatus.Approved
+                  && user.IsActive
+            select new { Doctor = doctor, User = user };
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var pattern = $"%{searchTerm.Trim()}%";
+
+            query = query.Where(x =>
+                EF.Functions.ILike(
+                    x.User.FirstName + " " + x.User.LastName,
+                    pattern)
+                || EF.Functions.ILike(
+                    x.Doctor.Specialization,
+                    pattern));
+        }
+
+        if (!string.IsNullOrWhiteSpace(specialization))
+        {
+            var specializationPattern = specialization.Trim();
+
+            query = query.Where(x =>
+                EF.Functions.ILike(
+                    x.Doctor.Specialization,
+                    specializationPattern));
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .OrderBy(x => x.User.FirstName)
+            .ThenBy(x => x.User.LastName)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new DoctorListItemResponse
+            {
+                DoctorId = x.Doctor.Id,
+                UserId = x.User.Id,
+                FullName = x.User.FirstName + " " + x.User.LastName,
+                Specialization = x.Doctor.Specialization,
+                Qualification = x.Doctor.Qualification,
+                YearsOfExperience = x.Doctor.YearsOfExperience,
+                ClinicAddress = x.Doctor.ClinicAddress
+            })
+            .ToListAsync();
+
+        return new PagedDoctorsResponse
+        {
+            Items = items,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
+
 }

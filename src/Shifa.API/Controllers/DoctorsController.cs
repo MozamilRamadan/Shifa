@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shifa.Application.DTOs.Doctors;
@@ -18,16 +19,35 @@ public class DoctorsController : ControllerBase
         _doctorService = doctorService;
     }
 
+    [Authorize(Roles = "Patient")]
+    [HttpGet]
+    public async Task<IActionResult> Search(
+        [FromQuery] string? searchTerm,
+        [FromQuery] string? specialization,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        var result = await _doctorService.SearchAsync(
+            searchTerm,
+            specialization,
+            pageNumber,
+            pageSize);
+
+        return Ok(result);
+    }
+
     [Authorize(Roles = "Doctor")]
     [HttpGet("me")]
     public async Task<IActionResult> GetMyProfile()
     {
-        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var userIdValue =
+            User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (!int.TryParse(userIdValue, out var userId))
             return Unauthorized();
 
-        var profile = await _doctorService.GetMyProfileAsync(userId);
+        var profile =
+            await _doctorService.GetMyProfileAsync(userId);
 
         if (profile is null)
             return NotFound();
@@ -40,12 +60,14 @@ public class DoctorsController : ControllerBase
     public async Task<IActionResult> CreateProfile(
         [FromBody] CreateDoctorProfileRequest request)
     {
-        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var userIdValue =
+            User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (!int.TryParse(userIdValue, out var userId))
             return Unauthorized();
 
-        var profile = await _doctorService.CreateProfileAsync(userId, request);
+        var profile =
+            await _doctorService.CreateProfileAsync(userId, request);
 
         return CreatedAtAction(
             nameof(GetMyProfile),

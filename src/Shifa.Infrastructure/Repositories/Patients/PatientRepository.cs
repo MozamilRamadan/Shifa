@@ -51,4 +51,28 @@ public class PatientRepository : IPatientRepository
             })
             .FirstOrDefaultAsync();
     }
+
+    public async Task<bool> UpdateAsync(
+        int userId,
+        UpdatePatientProfileRequest request)
+    {
+        var patient = await _context.Patients
+            .FirstOrDefaultAsync(p => p.UserId == userId);
+
+        if (patient is null)
+            return false;
+
+        patient.DateOfBirth = request.DateOfBirth;
+        patient.Gender = request.Gender;
+        patient.BloodType = request.BloodType;
+        patient.Address = request.Address;
+        patient.EmergencyContactName = request.EmergencyContactName;
+        patient.EmergencyContactPhone = request.EmergencyContactPhone;
+        patient.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
 }

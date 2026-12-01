@@ -9,4 +9,11 @@ public interface IDoctorService
     Task<DoctorProfileResponse> CreateProfileAsync(
         int userId,
         CreateDoctorProfileRequest request);
+
+    Task<PagedDoctorsResponse> SearchAsync(
+        string? searchTerm,
+        string? specialization,
+        int pageNumber,
+        int pageSize);
+
 }

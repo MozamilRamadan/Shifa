@@ -7,4 +7,9 @@ public interface IPatientRepository
     Task<PatientProfileResponse?> GetByIdAsync(int patientId);
 
     Task<PatientProfileResponse?> GetByUserIdAsync(int userId);
+
+    Task<bool> UpdateAsync(
+        int userId,
+        UpdatePatientProfileRequest request);
+
 }

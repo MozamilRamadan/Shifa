@@ -34,4 +34,34 @@ public class DoctorService : IDoctorService
         return profile ?? throw new InvalidOperationException(
             "Failed to create doctor profile.");
     }
+
+    public async Task<PagedDoctorsResponse> SearchAsync(
+        string? searchTerm,
+        string? specialization,
+        int pageNumber,
+        int pageSize)
+    {
+        if (pageNumber < 1)
+            throw new ArgumentException(
+                "Page number must be greater than zero.");
+
+        if (pageSize < 1 || pageSize > 100)
+            throw new ArgumentException(
+                "Page size must be between 1 and 100.");
+
+        if (searchTerm?.Length > 100)
+            throw new ArgumentException(
+                "Search term cannot exceed 100 characters.");
+
+        if (specialization?.Length > 150)
+            throw new ArgumentException(
+                "Specialization cannot exceed 150 characters.");
+
+        return await _repository.SearchAsync(
+            searchTerm,
+            specialization,
+            pageNumber,
+            pageSize);
+    }
+
 }

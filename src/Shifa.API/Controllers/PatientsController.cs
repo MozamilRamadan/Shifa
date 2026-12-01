@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Shifa.Application.DTOs.Patients;
 using Shifa.Application.Interfaces.Patients;
 using System.Security.Claims;
 
@@ -59,4 +60,28 @@ public class PatientsController : ControllerBase
 
         return Ok(patient);
     }
+
+    [Authorize(Roles = "Patient")]
+    [HttpPut("me")]
+    public async Task<IActionResult> UpdateMyProfile(
+        [FromBody] UpdatePatientProfileRequest request)
+    {
+        var userIdValue =
+            User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdValue, out var userId))
+            return Unauthorized();
+
+        var updated = await _patientService.UpdateMyProfileAsync(
+            userId,
+            request);
+
+        if (!updated)
+            return NotFound(new { message = "Patient profile not found." });
+
+        var profile = await _patientService.GetMyProfileAsync(userId);
+
+        return Ok(profile);
+    }
+
 }

@@ -23,4 +23,21 @@ public class PatientService : IPatientService
     {
         return _repository.GetByUserIdAsync(userId);
     }
+
+    public async Task<bool> UpdateMyProfileAsync(
+        int userId,
+        UpdatePatientProfileRequest request)
+    {
+        if (userId <= 0)
+            throw new ArgumentException("Invalid user ID.");
+
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (request.DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
+            throw new ArgumentException(
+                "Date of birth cannot be in the future.");
+
+        return await _repository.UpdateAsync(userId, request);
+    }
+
 }

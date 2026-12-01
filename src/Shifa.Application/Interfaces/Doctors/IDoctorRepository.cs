@@ -11,4 +11,11 @@ public interface IDoctorRepository
         CreateDoctorProfileRequest request);
 
     Task<bool> LicenseNumberExistsAsync(string licenseNumber);
+
+    Task<PagedDoctorsResponse> SearchAsync(
+        string? searchTerm,
+        string? specialization,
+        int pageNumber,
+        int pageSize);
+
 }
