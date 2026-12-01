@@ -158,7 +158,10 @@ public class AppointmentService : IAppointmentService
                 $"Cannot change appointment status from {appointment.Status} to {newStatus}.");
 
         appointment.Status = newStatus;
-        appointment.Notes = request.Notes;
+
+        if (request.Notes is not null)
+            appointment.Notes = request.Notes;
+
 
         await _repository.SaveChangesAsync();
 

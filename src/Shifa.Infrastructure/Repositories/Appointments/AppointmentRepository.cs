@@ -98,6 +98,7 @@ public class AppointmentRepository : IAppointmentRepository
 
         var appointments = await query
             .OrderBy(a => a.StartAt)
+            .ThenBy(a => a.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .Select(a => new AppointmentResponse
