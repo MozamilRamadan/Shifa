@@ -139,6 +139,24 @@ public class AppointmentService : IAppointmentService
             throw new ConflictException(
                 "This appointment can no longer be updated.");
 
+        var isValidTransition = appointment.Status switch
+        {
+            AppointmentStatus.Pending =>
+                newStatus is AppointmentStatus.Confirmed
+                    or AppointmentStatus.Cancelled,
+
+            AppointmentStatus.Confirmed =>
+                newStatus is AppointmentStatus.Completed
+                    or AppointmentStatus.Cancelled
+                    or AppointmentStatus.NoShow,
+
+            _ => false
+        };
+
+        if (!isValidTransition)
+            throw new ConflictException(
+                $"Cannot change appointment status from {appointment.Status} to {newStatus}.");
+
         appointment.Status = newStatus;
         appointment.Notes = request.Notes;
 
