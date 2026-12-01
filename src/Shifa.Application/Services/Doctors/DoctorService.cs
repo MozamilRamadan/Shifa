@@ -26,7 +26,7 @@ public class DoctorService : IDoctorService
             throw new ConflictException("Doctor profile already exists.");
 
         if (await _repository.LicenseNumberExistsAsync(request.LicenseNumber))
-            throw new InvalidOperationException(
+            throw new ConflictException(
                 "License number already exists.");
 
         var profile = await _repository.CreateAsync(userId, request);

@@ -42,6 +42,10 @@ public class AppointmentService : IAppointmentService
         if (!await _repository.DoctorExistsAsync(request.DoctorId))
             throw new NotFoundException("Doctor not found.");
 
+        if (!await _repository.IsDoctorAvailableForBookingAsync(request.DoctorId))
+            throw new ConflictException(
+                "Doctor is not currently accepting appointments.");
+
         var hasOverlap =
             await _repository.HasOverlappingAppointmentAsync(
                 request.DoctorId,
@@ -99,6 +103,7 @@ public class AppointmentService : IAppointmentService
 
         if (doctorId is null)
             throw new NotFoundException("Doctor profile not found.");
+
 
         return await _repository.GetDoctorAppointmentsAsync(
             doctorId.Value, pageNumber, pageSize);
@@ -164,4 +169,6 @@ public class AppointmentService : IAppointmentService
             throw new ArgumentException(
                 "Page size cannot exceed 100.");
     }
+
+
 }

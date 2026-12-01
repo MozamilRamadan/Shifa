@@ -128,4 +128,14 @@ public class AppointmentRepository : IAppointmentRepository
     {
         return _context.SaveChangesAsync();
     }
+
+    public Task<bool> IsDoctorAvailableForBookingAsync(int doctorId)
+    {
+        return _context.Doctors.AnyAsync(d =>
+            d.Id == doctorId &&
+            d.ApplicationStatus == DoctorApplicationStatus.Approved &&
+            _context.Users.Any(u =>
+                u.Id == d.UserId &&
+                u.IsActive));
+    }
 }

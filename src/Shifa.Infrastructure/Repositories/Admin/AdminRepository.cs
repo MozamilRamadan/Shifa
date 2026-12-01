@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Shifa.Application.DTOs.Admin;
+using Shifa.Application.Exceptions;
 using Shifa.Application.Interfaces.Admin;
 using Shifa.Domain.Enums;
 using Shifa.Infrastructure.Identity;
@@ -176,7 +177,7 @@ public class AdminRepository : IAdminRepository
             return true;
 
         if (doctor.ApplicationStatus != DoctorApplicationStatus.Pending)
-            throw new InvalidOperationException(
+            throw new ConflictException(
                 "Only pending applications can be reviewed.");
 
         var user = await _userManager.FindByIdAsync(

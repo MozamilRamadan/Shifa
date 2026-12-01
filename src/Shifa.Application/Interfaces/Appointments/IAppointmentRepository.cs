@@ -11,6 +11,8 @@ public interface IAppointmentRepository
 
     Task<bool> DoctorExistsAsync(int doctorId);
 
+    Task<bool> IsDoctorAvailableForBookingAsync(int doctorId);
+
     Task<bool> HasOverlappingAppointmentAsync(
         int doctorId,
         DateTime startAt,
