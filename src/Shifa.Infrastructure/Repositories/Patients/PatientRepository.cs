@@ -62,13 +62,23 @@ public class PatientRepository : IPatientRepository
         if (patient is null)
             return false;
 
-        patient.DateOfBirth = request.DateOfBirth;
-        patient.Gender = request.Gender;
-        patient.BloodType = request.BloodType;
-        patient.Address = request.Address;
-        patient.EmergencyContactName = request.EmergencyContactName;
-        patient.EmergencyContactPhone = request.EmergencyContactPhone;
-        patient.UpdatedAt = DateTime.UtcNow;
+        if (request.DateOfBirth.HasValue)
+            patient.DateOfBirth = request.DateOfBirth.Value;
+
+        if (request.Gender is not null)
+            patient.Gender = request.Gender;
+
+        if (request.BloodType is not null)
+            patient.BloodType = request.BloodType;
+
+        if (request.Address is not null)
+            patient.Address = request.Address;
+
+        if (request.EmergencyContactName is not null)
+            patient.EmergencyContactName = request.EmergencyContactName;
+
+        if (request.EmergencyContactPhone is not null)
+            patient.EmergencyContactPhone = request.EmergencyContactPhone;
 
         await _context.SaveChangesAsync();
 

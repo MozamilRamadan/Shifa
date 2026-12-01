@@ -153,9 +153,32 @@ public class AppointmentService : IAppointmentService
             _ => false
         };
 
+        if (newStatus == AppointmentStatus.Confirmed &&
+            appointment.EndAt <= DateTime.UtcNow)
+                {
+                    throw new ConflictException(
+                        "An expired appointment cannot be confirmed.");
+                }
+
         if (!isValidTransition)
             throw new ConflictException(
                 $"Cannot change appointment status from {appointment.Status} to {newStatus}.");
+
+        var now = DateTime.UtcNow;
+
+        if (newStatus == AppointmentStatus.Completed &&
+            now < appointment.EndAt)
+        {
+            throw new ConflictException(
+                "An appointment cannot be completed before its scheduled end time.");
+        }
+
+        if (newStatus == AppointmentStatus.NoShow &&
+            now < appointment.EndAt)
+        {
+            throw new ConflictException(
+                "An appointment cannot be marked as no-show before its scheduled end time.");
+        }
 
         appointment.Status = newStatus;
 
