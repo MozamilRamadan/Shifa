@@ -68,7 +68,9 @@ public class ShifaDbContext
 
         builder.Entity<RefreshToken>()
             .HasIndex(rt => rt.FamilyId);
-
+        builder.Entity<RefreshToken>()
+            .HasIndex(rt => new { rt.FamilyId, rt.RevokedAt });
+        
         // MedicalRecord - Patient
         builder.Entity<MedicalRecord>()
             .HasOne(m => m.Patient)

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Shifa.Application.DTOs.Authentication;
@@ -17,8 +18,6 @@ public class AuthenticationService : IAuthenticationService
     private readonly JwtOptions _jwtOptions;
     private readonly ShifaDbContext _context;
     private readonly SignInManager<ApplicationUser> _signInManager;
-    private static readonly TimeSpan RefreshTokenReuseGracePeriod =
-    TimeSpan.FromSeconds(30);
 
     public AuthenticationService(
         UserManager<ApplicationUser> userManager,
@@ -26,8 +25,7 @@ public class AuthenticationService : IAuthenticationService
         IRefreshTokenService refreshTokenService,
         IOptions<JwtOptions> jwtOptions,
         ShifaDbContext context,
-        SignInManager<ApplicationUser> signInManager
-        )
+        SignInManager<ApplicationUser> signInManager)
     {
         _userManager = userManager;
         _jwtTokenService = jwtTokenService;
@@ -41,10 +39,8 @@ public class AuthenticationService : IAuthenticationService
         LoginRequest request)
     {
         var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user is null)
-            return null;
 
-        if (!user.IsActive)
+        if (user is null || !user.IsActive)
             return null;
 
         var signInResult = await _signInManager.CheckPasswordSignInAsync(
@@ -72,7 +68,6 @@ public class AuthenticationService : IAuthenticationService
 
         var refreshToken = _refreshTokenService.GenerateRefreshToken();
 
-
         var refreshTokenEntity = new RefreshToken
         {
             UserId = user.Id,
@@ -82,8 +77,8 @@ public class AuthenticationService : IAuthenticationService
                 _jwtOptions.RefreshTokenExpirationDays)
         };
 
-
         _context.RefreshTokens.Add(refreshTokenEntity);
+
         await _context.SaveChangesAsync();
 
         return new AuthenticationResponse
@@ -101,7 +96,6 @@ public class AuthenticationService : IAuthenticationService
         };
     }
 
-
     public async Task<AuthenticationResponse> RegisterAsync(
         RegisterRequest request)
     {
@@ -111,7 +105,8 @@ public class AuthenticationService : IAuthenticationService
         var existingUser = await _userManager.FindByEmailAsync(request.Email);
 
         if (existingUser is not null)
-            throw new InvalidOperationException("Email is already registered.");
+            throw new InvalidOperationException(
+                "Email is already registered.");
 
         var user = new ApplicationUser
         {
@@ -122,7 +117,6 @@ public class AuthenticationService : IAuthenticationService
             IsActive = true
         };
 
-        // Keep user, role, patient profile and refresh token in one transaction.
         await using var transaction =
             await _context.Database.BeginTransactionAsync();
 
@@ -139,7 +133,9 @@ public class AuthenticationService : IAuthenticationService
             throw new InvalidOperationException(errors);
         }
 
-        var roleResult = await _userManager.AddToRoleAsync(user, "Patient");
+        var roleResult = await _userManager.AddToRoleAsync(
+            user,
+            "Patient");
 
         if (!roleResult.Succeeded)
         {
@@ -150,7 +146,6 @@ public class AuthenticationService : IAuthenticationService
             throw new InvalidOperationException(errors);
         }
 
-        // Create the patient's profile.
         _context.Patients.Add(new Patient
         {
             UserId = user.Id
@@ -195,46 +190,67 @@ public class AuthenticationService : IAuthenticationService
         };
     }
 
-
-
-
     public async Task<AuthenticationResponse?> RefreshTokenAsync(
         RefreshTokenRequest request)
     {
-        var tokenHash = _refreshTokenService.HashToken(request.RefreshToken);
+        var tokenHash = _refreshTokenService.HashToken(
+            request.RefreshToken);
 
+        // Find the token to identify its family.
         var storedToken = await _context.RefreshTokens
             .FirstOrDefaultAsync(t => t.TokenHash == tokenHash);
-
-        var now = DateTime.UtcNow;
 
         if (storedToken is null)
             return null;
 
-        // Handle a repeated request during the grace period.
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        // Lock this token family to serialize Refresh and Logout.
+        await AcquireRefreshTokenFamilyLockAsync(storedToken.FamilyId);
+
+        // Reload the token after acquiring the lock.
+        storedToken = await _context.RefreshTokens
+            .FirstOrDefaultAsync(t => t.TokenHash == tokenHash);
+
+        if (storedToken is null)
+            return null;
+
+        var now = DateTime.UtcNow;
+
+        // Handle reuse of a revoked token during the grace period.
         if (storedToken.IsRevoked)
         {
             var gracePeriodEnd = storedToken.RevokedAt!.Value.AddSeconds(
                 _jwtOptions.RefreshTokenGracePeriodSeconds);
 
             if (now > gracePeriodEnd ||
-                string.IsNullOrEmpty(storedToken.ReplacementTokenProtected))
+                string.IsNullOrEmpty(
+                    storedToken.ReplacementTokenProtected))
             {
-                await _context.RefreshTokens
-                    .Where(t =>
-                        t.FamilyId == storedToken.FamilyId &&
-                        t.RevokedAt == null)
-                    .ExecuteUpdateAsync(setters => setters
-                        .SetProperty(t => t.RevokedAt, now));
+                await RevokeActiveFamilyTokensAsync(
+                    storedToken.FamilyId,
+                    now);
+
+                await transaction.CommitAsync();
 
                 return null;
             }
 
-            var replacementToken = _refreshTokenService.UnprotectToken(
-                storedToken.ReplacementTokenProtected);
+            var replacementToken =
+                _refreshTokenService.UnprotectToken(
+                    storedToken.ReplacementTokenProtected);
 
             if (replacementToken is null)
+            {
+                await RevokeActiveFamilyTokensAsync(
+                    storedToken.FamilyId,
+                    now);
+
+                await transaction.CommitAsync();
+
                 return null;
+            }
 
             var replacementHash = _refreshTokenService.HashToken(
                 replacementToken);
@@ -255,12 +271,16 @@ public class AuthenticationService : IAuthenticationService
             if (existingUser is null || !existingUser.IsActive)
                 return null;
 
-            var existingRoles = await _userManager.GetRolesAsync(existingUser);
+            var existingRoles = await _userManager.GetRolesAsync(
+                existingUser);
 
-            var existingAccessToken = _jwtTokenService.GenerateAccessToken(
-                existingUser.Id,
-                existingUser.Email!,
-                existingRoles);
+            var existingAccessToken =
+                _jwtTokenService.GenerateAccessToken(
+                    existingUser.Id,
+                    existingUser.Email!,
+                    existingRoles);
+
+            await transaction.CommitAsync();
 
             return new AuthenticationResponse
             {
@@ -304,12 +324,10 @@ public class AuthenticationService : IAuthenticationService
                 _jwtOptions.RefreshTokenExpirationDays)
         };
 
-        var protectedReplacementToken = _refreshTokenService.ProtectToken(
-            newRefreshToken);
+        var protectedReplacementToken =
+            _refreshTokenService.ProtectToken(newRefreshToken);
 
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync();
-
+        // Revoke the old token and save its protected replacement.
         var affectedRows = await _context.RefreshTokens
             .Where(t =>
                 t.Id == storedToken.Id &&
@@ -322,11 +340,9 @@ public class AuthenticationService : IAuthenticationService
                     protectedReplacementToken));
 
         if (affectedRows != 1)
-        {
-            await transaction.RollbackAsync();
             return null;
-        }
 
+        // Add the replacement within the same transaction.
         _context.RefreshTokens.Add(newRefreshTokenEntity);
 
         await _context.SaveChangesAsync();
@@ -348,26 +364,60 @@ public class AuthenticationService : IAuthenticationService
         };
     }
 
-
-
-
     public async Task<bool> LogoutAsync(LogoutRequest request)
     {
         var tokenHash = _refreshTokenService.HashToken(
             request.RefreshToken);
 
+        // Find the token to identify its family.
+        var token = await _context.RefreshTokens
+            .FirstOrDefaultAsync(t => t.TokenHash == tokenHash);
+
+        if (token is null)
+            return false;
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        // Use the same family lock as RefreshTokenAsync.
+        await AcquireRefreshTokenFamilyLockAsync(token.FamilyId);
+
+        // Reload after acquiring the lock.
+        token = await _context.RefreshTokens
+            .FirstOrDefaultAsync(t => t.TokenHash == tokenHash);
+
+        if (token is null)
+            return false;
+
         var now = DateTime.UtcNow;
 
-        var affectedRows = await _context.RefreshTokens
-            .Where(t =>
-                t.TokenHash == tokenHash &&
-                t.RevokedAt == null &&
-                t.ExpiresAt > now)
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(t => t.RevokedAt, now));
+        var affectedRows = await RevokeActiveFamilyTokensAsync(
+            token.FamilyId,
+            now);
 
-        return affectedRows == 1;
+        await transaction.CommitAsync();
+
+        return affectedRows > 0;
     }
 
+    private async Task<int> RevokeActiveFamilyTokensAsync(
+        Guid familyId,
+        DateTime revokedAt)
+    {
+        return await _context.RefreshTokens
+            .Where(t =>
+                t.FamilyId == familyId &&
+                t.RevokedAt == null)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(t => t.RevokedAt, revokedAt));
+    }
 
+    private async Task AcquireRefreshTokenFamilyLockAsync(
+        Guid familyId)
+    {
+        await _context.Database
+            .SqlQuery<int>(
+                $"SELECT 1 AS \"Value\" FROM pg_advisory_xact_lock(hashtextextended({familyId.ToString()}, 0))")
+            .SingleAsync();
+    }
 }

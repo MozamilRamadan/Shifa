@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -69,8 +70,15 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<IAuthenticationService, AuthenticationService>();
-        services.AddDataProtection();
-
+        services.AddDataProtection()
+            .SetApplicationName("Shifa")
+            .PersistKeysToFileSystem(
+                new DirectoryInfo(
+                    Path.Combine(
+                        Environment.GetFolderPath(
+                            Environment.SpecialFolder.LocalApplicationData),
+                        "Shifa",
+                        "DataProtectionKeys")));
         // Medical Records
         services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
         services.AddScoped<IMedicalRecordService, MedicalRecordService>();

@@ -1,4 +1,4 @@
-
+using System;
 using Shifa.Domain.Entities.Common;
 
 public class RefreshToken : BaseEntity

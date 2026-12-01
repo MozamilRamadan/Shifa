@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using Shifa.API.Authorization;
 using Shifa.API.Exceptions;
 using Shifa.Infrastructure;
+using Shifa.Infrastructure.Authentication;
 using Shifa.Infrastructure.Identity;
 using System.Security.Claims;
 using System.Text;
@@ -39,6 +40,32 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // JWT Authentication
+builder.Services
+    .AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.SecretKey),
+        "JWT SecretKey is required.")
+    .Validate(
+        options => Encoding.UTF8.GetByteCount(options.SecretKey) >= 32,
+        "JWT SecretKey must be at least 32 bytes.")
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.Issuer),
+        "JWT Issuer is required.")
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.Audience),
+        "JWT Audience is required.")
+    .Validate(
+        options => options.AccessTokenExpirationMinutes > 0,
+        "Access token expiration must be greater than zero.")
+    .Validate(
+        options => options.RefreshTokenExpirationDays > 0,
+        "Refresh token expiration must be greater than zero.")
+    .Validate(
+        options => options.RefreshTokenGracePeriodSeconds >= 0,
+        "Refresh token grace period cannot be negative.")
+    .ValidateOnStart();
+
 builder.Services
     .AddAuthentication(options =>
 {

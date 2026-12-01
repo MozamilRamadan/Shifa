@@ -193,6 +193,8 @@ namespace Shifa.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("FamilyId", "RevokedAt");
+
                     b.ToTable("RefreshTokens");
                 });
 
