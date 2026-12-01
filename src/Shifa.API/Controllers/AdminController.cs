@@ -35,14 +35,47 @@ public class AdminController : ControllerBase
         return Ok(result);
     }
 
+
+    [HttpGet("audit-logs")]
+    public async Task<IActionResult> GetAuditLogs(
+      [FromQuery] int pageNumber = 1,
+      [FromQuery] int pageSize = 10,
+      [FromQuery] string? action = null,
+      [FromQuery] string? entityName = null,
+      [FromQuery] int? userId = null)
+    {
+        var result = await _adminService.GetAuditLogsAsync(
+            pageNumber,
+            pageSize,
+            action,
+            entityName,
+            userId);
+
+        return Ok(result);
+    }
+
     [HttpPut("users/{userId:int}/status")]
     public async Task<IActionResult> UpdateUserStatus(
-        int userId,
-        [FromBody] UpdateUserStatusRequest request)
+    int userId,
+    [FromBody] UpdateUserStatusRequest request)
     {
-        await _adminService.UpdateUserStatusAsync(userId, request);
+        var adminUserIdValue = User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(adminUserIdValue, out var adminUserId))
+            return Unauthorized();
+
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+        await _adminService.UpdateUserStatusAsync(
+            userId,
+            request,
+            adminUserId,
+            ipAddress);
+
         return NoContent();
     }
+
 
     [HttpGet("doctors")]
     public async Task<IActionResult> GetDoctors(
@@ -55,13 +88,25 @@ public class AdminController : ControllerBase
         return Ok(result);
     }
 
+
     [HttpPut("doctors/{doctorId:int}/application-status")]
     public async Task<IActionResult> UpdateDoctorApplicationStatusAsync(
         int doctorId,
         [FromBody] UpdateDoctorVerificationRequest request)
     {
+        var adminUserIdValue = User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(adminUserIdValue, out var adminUserId))
+            return Unauthorized();
+
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
         await _adminService.UpdateDoctorApplicationStatusAsync(
-            doctorId, request);
+            doctorId,
+            request,
+            adminUserId,
+            ipAddress);
 
         return NoContent();
     }

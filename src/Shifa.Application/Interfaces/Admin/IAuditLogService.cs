@@ -6,4 +6,10 @@ namespace Shifa.Application.Interfaces.Admin;
 public interface IAuditLogService
 {
     Task LogAsync(AuditLog auditLog);
+    Task<(IReadOnlyList<AuditLog> Items, int TotalCount)> GetPagedAsync(
+        int pageNumber,
+        int pageSize,
+        string? action,
+        string? entityName,
+        int? userId);
 }

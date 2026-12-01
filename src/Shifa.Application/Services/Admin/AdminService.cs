@@ -1,6 +1,7 @@
 ﻿using Shifa.Application.DTOs.Admin;
 using Shifa.Application.Exceptions;
 using Shifa.Application.Interfaces.Admin;
+using Shifa.Domain.Entities.Administration;
 using Shifa.Domain.Enums;
 
 namespace Shifa.Application.Services.Admin;
@@ -8,10 +9,13 @@ namespace Shifa.Application.Services.Admin;
 public class AdminService : IAdminService
 {
     private readonly IAdminRepository _adminRepository;
-
-    public AdminService(IAdminRepository adminRepository)
+    private readonly IAuditLogService _auditLogService;
+    public AdminService(
+    IAdminRepository adminRepository,
+    IAuditLogService auditLogService)
     {
         _adminRepository = adminRepository;
+        _auditLogService = auditLogService;
     }
 
     public Task<AdminDashboardResponse> GetDashboardAsync()
@@ -37,12 +41,57 @@ public class AdminService : IAdminService
         return await _adminRepository.GetDoctorsAsync(pageNumber, pageSize);
     }
 
+    public async Task<PagedAdminResponse<AuditLogResponse>> GetAuditLogsAsync(
+        int pageNumber,
+        int pageSize,
+        string? action,
+        string? entityName,
+        int? userId)
+    {
+        ValidatePagination(pageNumber, pageSize);
+
+        if (userId.HasValue && userId.Value <= 0)
+            throw new ArgumentException("Invalid user ID.");
+
+        var (items, totalCount) = await _auditLogService.GetPagedAsync(
+            pageNumber,
+            pageSize,
+            action,
+            entityName,
+            userId);
+
+        var responseItems = items.Select(a => new AuditLogResponse
+        {
+            Id = a.Id,
+            UserId = a.UserId,
+            Action = a.Action,
+            EntityName = a.EntityName,
+            EntityId = a.EntityId,
+            Details = a.Details,
+            IpAddress = a.IpAddress,
+            Timestamp = a.Timestamp
+        }).ToList();
+
+        return new PagedAdminResponse<AuditLogResponse>
+        {
+            Items = responseItems,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
+
     public async Task UpdateUserStatusAsync(
         int userId,
-        UpdateUserStatusRequest request)
+        UpdateUserStatusRequest request,
+        int adminUserId,
+        string? ipAddress)
     {
         if (userId <= 0)
             throw new ArgumentException("Invalid user ID.");
+
+        if (adminUserId <= 0)
+            throw new ArgumentException("Invalid admin user ID.");
 
         ArgumentNullException.ThrowIfNull(request);
 
@@ -51,14 +100,30 @@ public class AdminService : IAdminService
 
         if (!updated)
             throw new NotFoundException("User not found.");
+
+        await _auditLogService.LogAsync(new AuditLog
+        {
+            UserId = adminUserId,
+            Action = "UserStatusUpdated",
+            EntityName = "User",
+            EntityId = userId.ToString(),
+            Details = $"IsActive changed to {request.IsActive}.",
+            IpAddress = ipAddress,
+            Timestamp = DateTime.UtcNow
+        });
     }
 
     public async Task UpdateDoctorApplicationStatusAsync(
-       int doctorId,
-       UpdateDoctorVerificationRequest request)
+        int doctorId,
+        UpdateDoctorVerificationRequest request,
+        int adminUserId,
+        string? ipAddress)
     {
         if (doctorId <= 0)
             throw new ArgumentException("Invalid doctor ID.");
+
+        if (adminUserId <= 0)
+            throw new ArgumentException("Invalid admin user ID.");
 
         ArgumentNullException.ThrowIfNull(request);
 
@@ -74,6 +139,17 @@ public class AdminService : IAdminService
 
         if (!updated)
             throw new NotFoundException("Doctor not found.");
+
+        await _auditLogService.LogAsync(new AuditLog
+        {
+            UserId = adminUserId,
+            Action = "DoctorApplicationStatusUpdated",
+            EntityName = "Doctor",
+            EntityId = doctorId.ToString(),
+            Details = $"ApplicationStatus changed to {request.ApplicationStatus}.",
+            IpAddress = ipAddress,
+            Timestamp = DateTime.UtcNow
+        });
     }
 
     private static void ValidatePagination(int pageNumber, int pageSize)

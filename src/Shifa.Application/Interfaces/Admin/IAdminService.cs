@@ -1,4 +1,5 @@
 ﻿using Shifa.Application.DTOs.Admin;
+using Shifa.Domain.Entities.Administration;
 
 namespace Shifa.Application.Interfaces.Admin;
 
@@ -16,9 +17,20 @@ public interface IAdminService
 
     Task UpdateUserStatusAsync(
         int userId,
-        UpdateUserStatusRequest request);
+        UpdateUserStatusRequest request,
+        int adminUserId,
+        string? ipAddress);
 
     Task UpdateDoctorApplicationStatusAsync(
         int doctorId,
-        UpdateDoctorVerificationRequest request);
+        UpdateDoctorVerificationRequest request,
+        int adminUserId,
+        string? ipAddress);
+
+    Task<PagedAdminResponse<AuditLogResponse>> GetAuditLogsAsync(
+        int pageNumber,
+        int pageSize,
+        string? action,
+        string? entityName,
+        int? userId);
 }

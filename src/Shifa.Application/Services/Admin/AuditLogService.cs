@@ -19,4 +19,24 @@ public class AuditLogService : IAuditLogService
 
         return _auditLogRepository.AddAsync(auditLog);
     }
+    public Task<(IReadOnlyList<AuditLog> Items, int TotalCount)> GetPagedAsync(
+        int pageNumber,
+        int pageSize,
+        string? action,
+        string? entityName,
+        int? userId)
+    {
+        if (pageNumber < 1)
+            throw new ArgumentException("Page number must be greater than zero.");
+
+        if (pageSize < 1 || pageSize > 100)
+            throw new ArgumentException("Page size must be between 1 and 100.");
+
+        return _auditLogRepository.GetPagedAsync(
+            pageNumber,
+            pageSize,
+            action,
+            entityName,
+            userId);
+    }
 }

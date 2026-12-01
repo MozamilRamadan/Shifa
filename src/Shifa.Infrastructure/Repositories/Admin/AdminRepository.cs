@@ -190,7 +190,8 @@ public class AdminRepository : IAdminRepository
 
         try
         {
-            if (applicationStatus == DoctorApplicationStatus.Approved)
+            if (applicationStatus == DoctorApplicationStatus.Approved &&
+                !await _userManager.IsInRoleAsync(user, "Doctor"))
             {
                 var result = await _userManager.AddToRoleAsync(user, "Doctor");
 
@@ -211,11 +212,6 @@ public class AdminRepository : IAdminRepository
             await transaction.RollbackAsync();
             throw;
         }
-
-        doctor.ApplicationStatus = applicationStatus;
-        doctor.UpdatedAt = DateTime.UtcNow;
-
-        await _context.SaveChangesAsync();
 
         return true;
     }
