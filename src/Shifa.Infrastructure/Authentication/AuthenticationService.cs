@@ -415,9 +415,7 @@ public class AuthenticationService : IAuthenticationService
     private async Task AcquireRefreshTokenFamilyLockAsync(
         Guid familyId)
     {
-        await _context.Database
-            .SqlQuery<int>(
-                $"SELECT 1 AS \"Value\" FROM pg_advisory_xact_lock(hashtextextended({familyId.ToString()}, 0))")
-            .SingleAsync();
+        await _context.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({familyId.ToString()}, 0))");
     }
 }

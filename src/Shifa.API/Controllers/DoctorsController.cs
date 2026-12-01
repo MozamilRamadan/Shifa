@@ -37,7 +37,6 @@ public class DoctorsController : ControllerBase
 
     [Authorize(Roles = "Doctor")]
     [HttpPost("profile")]
-    [Authorize(Roles = "Patient")]
     public async Task<IActionResult> CreateProfile(
         [FromBody] CreateDoctorProfileRequest request)
     {

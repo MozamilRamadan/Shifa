@@ -1,11 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Shifa.Application.DTOs.Authentication;
 using Shifa.Application.Interfaces.Authentication;
-using Microsoft.AspNetCore.RateLimiting;
+
 namespace Shifa.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[AllowAnonymous]
 public class AuthenticationController : ControllerBase
 {
     private readonly IAuthenticationService _authenticationService;
@@ -17,70 +21,112 @@ public class AuthenticationController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<IActionResult> Register(RegisterRequest request)
+    [EnableRateLimiting("Auth")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Register(
+        RegisterRequest request)
     {
-        try { 
+        try
+        {
             var result = await _authenticationService.RegisterAsync(request);
+
             return Ok(result);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
         }
         catch (InvalidOperationException ex)
         {
-            return Conflict(new { message = ex.Message });
-        }
-    }
-
-    [HttpPost("login")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status423Locked)]
-    [EnableRateLimiting("Auth")]
-    public async Task<IActionResult> Login(LoginRequest request)
-    {
-        try
-        {
-            var result = await _authenticationService.LoginAsync(request);
-
-            if (result is null)
-                return Unauthorized(new
-                {
-                    message = "Invalid email or password."
-                });
-
-            return Ok(result);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return StatusCode(423, new
+            return Conflict(new
             {
                 message = ex.Message
             });
         }
     }
 
+    [HttpPost("login")]
+    [EnableRateLimiting("Auth")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status423Locked)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Login(
+        LoginRequest request)
+    {
+        try
+        {
+            var result = await _authenticationService.LoginAsync(request);
+
+            if (result is null)
+            {
+                return Unauthorized(new
+                {
+                    message = "Invalid email or password."
+                });
+            }
+
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return StatusCode(
+                StatusCodes.Status423Locked,
+                new
+                {
+                    message = "Account is temporarily locked. Please try again later."
+                });
+        }
+    }
+
     [HttpPost("refresh")]
-    public async Task<IActionResult> Refresh(RefreshTokenRequest request)
+    [EnableRateLimiting("Auth")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Refresh(
+        RefreshTokenRequest request)
     {
         var result = await _authenticationService.RefreshTokenAsync(request);
 
         if (result is null)
-            return Unauthorized(new { message = "Invalid or expired refresh token." });
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid or expired refresh token."
+            });
+        }
 
         return Ok(result);
     }
 
     [HttpPost("logout")]
-    public async Task<IActionResult> Logout(LogoutRequest request)
+    [EnableRateLimiting("Auth")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Logout(
+        LogoutRequest request)
     {
         var result = await _authenticationService.LogoutAsync(request);
 
         if (!result)
-            return BadRequest(new { message = "Invalid or revoked refresh token." });
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid or expired refresh token."
+            });
+        }
 
-        return Ok(new { message = "Logged out successfully." });
+        return Ok(new
+        {
+            message = "Logged out successfully."
+        });
     }
-
 }
