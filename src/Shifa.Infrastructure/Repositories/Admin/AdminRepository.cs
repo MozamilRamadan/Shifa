@@ -60,23 +60,37 @@ public class AdminRepository : IAdminRepository
             .Take(pageSize)
             .ToListAsync();
 
-        var items = new List<AdminUserResponse>();
+        var userIds = users.Select(u => u.Id).ToList();
 
-        foreach (var user in users)
-        {
-            var roles = await _userManager.GetRolesAsync(user);
-
-            items.Add(new AdminUserResponse
+        var userRoles = await (
+            from userRole in _context.UserRoles
+            join role in _context.Roles
+                on userRole.RoleId equals role.Id
+            where userIds.Contains(userRole.UserId)
+            select new
             {
-                UserId = user.Id,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                Email = user.Email ?? string.Empty,
-                Role = string.Join(", ", roles),
-                IsActive = user.IsActive,
-                CreatedAt = user.CreatedAt
-            });
-        }
+                userRole.UserId,
+                RoleName = role.Name
+            }
+        ).ToListAsync();
+
+        var rolesLookup = userRoles
+            .GroupBy(x => x.UserId)
+            .ToDictionary(
+                group => group.Key,
+                group => string.Join(", ",
+                    group.Select(x => x.RoleName)));
+
+        var items = users.Select(user => new AdminUserResponse
+        {
+            UserId = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email ?? string.Empty,
+            Role = rolesLookup.GetValueOrDefault(user.Id, string.Empty),
+            IsActive = user.IsActive,
+            CreatedAt = user.CreatedAt
+        }).ToList();
 
         return new PagedAdminResponse<AdminUserResponse>
         {
@@ -171,13 +185,31 @@ public class AdminRepository : IAdminRepository
         if (user is null)
             throw new InvalidOperationException("Doctor user not found.");
 
-        if (applicationStatus == DoctorApplicationStatus.Approved)
-        {
-            var result = await _userManager.AddToRoleAsync(user, "Doctor");
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
 
-            if (!result.Succeeded)
-                throw new InvalidOperationException(
-                    string.Join("; ", result.Errors.Select(e => e.Description)));
+        try
+        {
+            if (applicationStatus == DoctorApplicationStatus.Approved)
+            {
+                var result = await _userManager.AddToRoleAsync(user, "Doctor");
+
+                if (!result.Succeeded)
+                    throw new InvalidOperationException(
+                        string.Join("; ", result.Errors.Select(e => e.Description)));
+            }
+
+            doctor.ApplicationStatus = applicationStatus;
+            doctor.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
         }
 
         doctor.ApplicationStatus = applicationStatus;

@@ -3,11 +3,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Shifa.API.Authorization;
+using Shifa.API.Exceptions;
 using Shifa.Infrastructure;
 using Shifa.Infrastructure.Identity;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
-using Shifa.API.Exceptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,6 +69,34 @@ options.DefaultScheme =
                     builder.Configuration["Jwt:SecretKey"]!)),
 
             ClockSkew = TimeSpan.FromSeconds(30)
+
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var userId = context.Principal?
+                    .FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? context.Principal?
+                        .FindFirst("sub")?.Value;
+
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    context.Fail("Invalid token.");
+                    return;
+                }
+
+                var userManager = context.HttpContext.RequestServices
+                    .GetRequiredService<UserManager<ApplicationUser>>();
+
+                var user = await userManager.FindByIdAsync(userId);
+
+                if (user is null || !user.IsActive)
+                {
+                    context.Fail("Account is inactive or no longer exists.");
+                }
+            }
         };
     });
 
