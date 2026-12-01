@@ -66,6 +66,9 @@ public class ShifaDbContext
             .HasIndex(rt => rt.TokenHash)
             .IsUnique();
 
+        builder.Entity<RefreshToken>()
+            .HasIndex(rt => rt.FamilyId);
+
         // MedicalRecord - Patient
         builder.Entity<MedicalRecord>()
             .HasOne(m => m.Patient)

@@ -17,6 +17,8 @@ public class AuthenticationService : IAuthenticationService
     private readonly JwtOptions _jwtOptions;
     private readonly ShifaDbContext _context;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private static readonly TimeSpan RefreshTokenReuseGracePeriod =
+    TimeSpan.FromSeconds(30);
 
     public AuthenticationService(
         UserManager<ApplicationUser> userManager,
@@ -70,13 +72,16 @@ public class AuthenticationService : IAuthenticationService
 
         var refreshToken = _refreshTokenService.GenerateRefreshToken();
 
+
         var refreshTokenEntity = new RefreshToken
         {
             UserId = user.Id,
+            FamilyId = Guid.NewGuid(),
             TokenHash = _refreshTokenService.HashToken(refreshToken),
             ExpiresAt = DateTime.UtcNow.AddDays(
                 _jwtOptions.RefreshTokenExpirationDays)
         };
+
 
         _context.RefreshTokens.Add(refreshTokenEntity);
         await _context.SaveChangesAsync();
@@ -163,6 +168,7 @@ public class AuthenticationService : IAuthenticationService
         var refreshTokenEntity = new RefreshToken
         {
             UserId = user.Id,
+            FamilyId = Guid.NewGuid(),
             TokenHash = _refreshTokenService.HashToken(refreshToken),
             ExpiresAt = DateTime.UtcNow.AddDays(
                 _jwtOptions.RefreshTokenExpirationDays)
@@ -190,6 +196,8 @@ public class AuthenticationService : IAuthenticationService
     }
 
 
+
+
     public async Task<AuthenticationResponse?> RefreshTokenAsync(
         RefreshTokenRequest request)
     {
@@ -198,7 +206,78 @@ public class AuthenticationService : IAuthenticationService
         var storedToken = await _context.RefreshTokens
             .FirstOrDefaultAsync(t => t.TokenHash == tokenHash);
 
-        if (storedToken is null || !storedToken.IsActive)
+        var now = DateTime.UtcNow;
+
+        if (storedToken is null)
+            return null;
+
+        // Handle a repeated request during the grace period.
+        if (storedToken.IsRevoked)
+        {
+            var gracePeriodEnd = storedToken.RevokedAt!.Value.AddSeconds(
+                _jwtOptions.RefreshTokenGracePeriodSeconds);
+
+            if (now > gracePeriodEnd ||
+                string.IsNullOrEmpty(storedToken.ReplacementTokenProtected))
+            {
+                await _context.RefreshTokens
+                    .Where(t =>
+                        t.FamilyId == storedToken.FamilyId &&
+                        t.RevokedAt == null)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(t => t.RevokedAt, now));
+
+                return null;
+            }
+
+            var replacementToken = _refreshTokenService.UnprotectToken(
+                storedToken.ReplacementTokenProtected);
+
+            if (replacementToken is null)
+                return null;
+
+            var replacementHash = _refreshTokenService.HashToken(
+                replacementToken);
+
+            var replacementEntity = await _context.RefreshTokens
+                .FirstOrDefaultAsync(t =>
+                    t.TokenHash == replacementHash &&
+                    t.FamilyId == storedToken.FamilyId &&
+                    t.RevokedAt == null &&
+                    t.ExpiresAt > now);
+
+            if (replacementEntity is null)
+                return null;
+
+            var existingUser = await _userManager.FindByIdAsync(
+                storedToken.UserId.ToString());
+
+            if (existingUser is null || !existingUser.IsActive)
+                return null;
+
+            var existingRoles = await _userManager.GetRolesAsync(existingUser);
+
+            var existingAccessToken = _jwtTokenService.GenerateAccessToken(
+                existingUser.Id,
+                existingUser.Email!,
+                existingRoles);
+
+            return new AuthenticationResponse
+            {
+                UserId = existingUser.Id,
+                Email = existingUser.Email!,
+                FirstName = existingUser.FirstName,
+                LastName = existingUser.LastName,
+                Roles = existingRoles,
+                AccessToken = existingAccessToken,
+                AccessTokenExpiresAt = now.AddMinutes(
+                    _jwtOptions.AccessTokenExpirationMinutes),
+                RefreshToken = replacementToken,
+                RefreshTokenExpiresAt = replacementEntity.ExpiresAt
+            };
+        }
+
+        if (storedToken.IsExpired)
             return null;
 
         var user = await _userManager.FindByIdAsync(
@@ -206,9 +285,6 @@ public class AuthenticationService : IAuthenticationService
 
         if (user is null || !user.IsActive)
             return null;
-
-        // Revoke the old refresh token to prevent reuse.
-        storedToken.RevokedAt = DateTime.UtcNow;
 
         var roles = await _userManager.GetRolesAsync(user);
 
@@ -222,14 +298,40 @@ public class AuthenticationService : IAuthenticationService
         var newRefreshTokenEntity = new RefreshToken
         {
             UserId = user.Id,
+            FamilyId = storedToken.FamilyId,
             TokenHash = _refreshTokenService.HashToken(newRefreshToken),
-            ExpiresAt = DateTime.UtcNow.AddDays(
+            ExpiresAt = now.AddDays(
                 _jwtOptions.RefreshTokenExpirationDays)
         };
+
+        var protectedReplacementToken = _refreshTokenService.ProtectToken(
+            newRefreshToken);
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        var affectedRows = await _context.RefreshTokens
+            .Where(t =>
+                t.Id == storedToken.Id &&
+                t.RevokedAt == null &&
+                t.ExpiresAt > now)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(t => t.RevokedAt, now)
+                .SetProperty(
+                    t => t.ReplacementTokenProtected,
+                    protectedReplacementToken));
+
+        if (affectedRows != 1)
+        {
+            await transaction.RollbackAsync();
+            return null;
+        }
 
         _context.RefreshTokens.Add(newRefreshTokenEntity);
 
         await _context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
 
         return new AuthenticationResponse
         {
@@ -239,29 +341,33 @@ public class AuthenticationService : IAuthenticationService
             LastName = user.LastName,
             Roles = roles,
             AccessToken = accessToken,
-            AccessTokenExpiresAt = DateTime.UtcNow.AddMinutes(
+            AccessTokenExpiresAt = now.AddMinutes(
                 _jwtOptions.AccessTokenExpirationMinutes),
             RefreshToken = newRefreshToken,
             RefreshTokenExpiresAt = newRefreshTokenEntity.ExpiresAt
         };
     }
 
+
+
+
     public async Task<bool> LogoutAsync(LogoutRequest request)
     {
         var tokenHash = _refreshTokenService.HashToken(
             request.RefreshToken);
 
-        var storedToken = await _context.RefreshTokens
-            .FirstOrDefaultAsync(t => t.TokenHash == tokenHash);
+        var now = DateTime.UtcNow;
 
-        if (storedToken is null || !storedToken.IsActive)
-            return false;
+        var affectedRows = await _context.RefreshTokens
+            .Where(t =>
+                t.TokenHash == tokenHash &&
+                t.RevokedAt == null &&
+                t.ExpiresAt > now)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(t => t.RevokedAt, now));
 
-        storedToken.RevokedAt = DateTime.UtcNow;
-
-        await _context.SaveChangesAsync();
-
-        return true;
+        return affectedRows == 1;
     }
+
 
 }

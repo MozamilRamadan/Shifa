@@ -69,6 +69,7 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<IAuthenticationService, AuthenticationService>();
+        services.AddDataProtection();
 
         // Medical Records
         services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();

@@ -13,11 +13,11 @@ public class RefreshToken : BaseEntity
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-   // public ApplicationUser User { get; set; } = null!;
-
     public bool IsExpired => DateTime.UtcNow >= ExpiresAt;
 
     public bool IsRevoked => RevokedAt.HasValue;
 
     public bool IsActive => !IsExpired && !IsRevoked;
+    public Guid FamilyId { get; set; }
+    public string? ReplacementTokenProtected { get; set; }
 }
