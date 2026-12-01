@@ -87,6 +87,8 @@ public static class DependencyInjection
         // Admin
         services.AddScoped<IAdminRepository, AdminRepository>();
         services.AddScoped<IAdminService, AdminService>();
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
 
         // Users
         services.AddScoped<IUserRepository, UserRepository>();
