@@ -1,6 +1,8 @@
 ﻿
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Shifa.Application.Exceptions;
 
 namespace Shifa.API.Exceptions;
@@ -13,16 +15,22 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-            if (exception is OperationCanceledException)
-            {
-                return false;
-            }
-            var (statusCode, title) = exception switch
-            {
-                ConflictException =>
-                 (StatusCodes.Status409Conflict, "Conflict."),
+        if (exception is OperationCanceledException)
+        {
+            return false;
+        }
 
-                NotFoundException =>
+        var (statusCode, title) = exception switch
+        {
+            DbUpdateException ex
+                when IsAppointmentOverlapViolation(ex) =>
+                (StatusCodes.Status409Conflict,
+                 "Appointment time conflict."),
+
+            ConflictException =>
+                (StatusCodes.Status409Conflict, "Conflict."),
+
+            NotFoundException =>
                 (StatusCodes.Status404NotFound, "Resource not found."),
 
             ForbiddenException =>
@@ -52,7 +60,11 @@ public sealed class GlobalExceptionHandler(
 
         if (statusCode != StatusCodes.Status500InternalServerError)
         {
-            problemDetails.Detail = exception.Message;
+            problemDetails.Detail =
+                statusCode == StatusCodes.Status409Conflict
+                && IsAppointmentOverlapViolation(exception)
+                    ? "The doctor already has an appointment during this time."
+                    : exception.Message;
         }
 
         problemDetails.Extensions["traceId"] =
@@ -65,5 +77,16 @@ public sealed class GlobalExceptionHandler(
             cancellationToken);
 
         return true;
+    }
+
+    private static bool IsAppointmentOverlapViolation(
+        Exception exception)
+    {
+        var baseException = exception.GetBaseException();
+
+        return baseException is PostgresException postgresException
+            && postgresException.SqlState == "23P01"
+            && postgresException.ConstraintName
+                == "EX_Appointment_Doctor_TimeRange";
     }
 }
