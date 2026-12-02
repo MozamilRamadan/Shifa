@@ -11,8 +11,30 @@ final authControllerProvider =
 
 class AuthController extends AsyncNotifier<AuthenticationResponse?> {
   @override
+  @override
   Future<AuthenticationResponse?> build() async {
-    return null;
+    final tokenStorage = ref.read(tokenStorageProvider);
+    final refreshToken = await tokenStorage.getRefreshToken();
+
+    if (refreshToken == null || refreshToken.isEmpty) {
+      return null;
+    }
+
+    try {
+      final result = await ref
+          .read(authRepositoryProvider)
+          .refreshToken(refreshToken);
+
+      await tokenStorage.saveTokens(
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+      );
+
+      return result;
+    } catch (_) {
+      await tokenStorage.clearTokens();
+      return null;
+    }
   }
 
   Future<void> login({required String email, required String password}) async {

@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,10 +65,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           backgroundColor: Colors.grey.shade300,
         ),
         const SizedBox(height: 6),
-        Text(
-          labels[index],
-          style: TextStyle(color: colors[index]),
-        ),
+        Text(labels[index], style: TextStyle(color: colors[index])),
       ],
     );
   }
@@ -87,21 +83,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
 
-    await ref.read(authControllerProvider.notifier).register(
-      firstName: _firstNameController.text.trim(),
-      lastName: _lastNameController.text.trim(),
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
-      confirmPassword: _confirmPasswordController.text,
-    );
+    await ref
+        .read(authControllerProvider.notifier)
+        .register(
+          firstName: _firstNameController.text.trim(),
+          lastName: _lastNameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          confirmPassword: _confirmPasswordController.text,
+        );
   }
 
   String _getErrorMessage(Object error) {
     if (error is DioException) {
       final data = error.response?.data;
 
-      if (data is Map<String, dynamic> &&
-          data['message'] is String) {
+      if (data is Map<String, dynamic> && data['message'] is String) {
         return data['message'] as String;
       }
 
@@ -127,9 +124,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             context.go('/doctor-dashboard');
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Unsupported account role.'),
-              ),
+              const SnackBar(content: Text('Unsupported account role.')),
             );
           }
         },
@@ -202,11 +197,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       validator: (value) =>
                           value == null || value.trim().length < 2
-                              ? 'First name must be at least 2 characters'
-                              : null,
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(50),
-                      ],
+                          ? 'First name must be at least 2 characters'
+                          : null,
+                      inputFormatters: [LengthLimitingTextInputFormatter(50)],
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -218,11 +211,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       validator: (value) =>
                           value == null || value.trim().length < 2
-                              ? 'Last name must be at least 2 characters'
-                              : null,
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(50),
-                      ],
+                          ? 'Last name must be at least 2 characters'
+                          : null,
+                      inputFormatters: [LengthLimitingTextInputFormatter(50)],
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -243,9 +234,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         }
                         return null;
                       },
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(254),
-                      ],
+                      inputFormatters: [LengthLimitingTextInputFormatter(254)],
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -285,9 +274,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         }
                         return null;
                       },
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(64),
-                      ],
+                      inputFormatters: [LengthLimitingTextInputFormatter(64)],
                     ),
                     const SizedBox(height: 8),
                     _buildPasswordStrength(),
@@ -306,9 +293,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         }
                         return null;
                       },
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(64),
-                      ],
+                      inputFormatters: [LengthLimitingTextInputFormatter(64)],
                     ),
                     const SizedBox(height: 28),
                     ElevatedButton(
@@ -328,12 +313,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextButton(
-                      onPressed: isLoading
-                          ? null
-                          : () => context.go('/login'),
-                      child: const Text(
-                        'Already have an account? Sign In',
-                      ),
+                      onPressed: isLoading ? null : () => context.go('/login'),
+                      child: const Text('Already have an account? Sign In'),
                     ),
                   ],
                 ),

@@ -1,13 +1,61 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shifa_mobile/features/auth/presentation/register_screen.dart';
-import '../../features/patient/dashboard/patient_dashboard_screen.dart';
-import '../../features/doctor/dashboard/doctor_dashboard_screen.dart';
+
+import '../../features/patient/dashboard/patient_shell_screen.dart';
+import '../../features/profile/patient_profile_screen.dart';
+import '../../features/patient/records/patient_records_screen.dart';
+import '../../features/patient/appointments/patient_appointments_screen.dart';
+import '../../features/patient/doctors/patient_doctors_screen.dart';
+import '../../features/patient/permissions/patient_permissions_screen.dart';
+import '../../features/auth/presentation/auth_controller.dart';
+import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/patient/dashboard/patient_dashboard_screen.dart';
+import '../../features/doctor/dashboard/doctor_dashboard_screen.dart';
+import '../../features/doctor/patients/doctor_patients_screen.dart';
+import '../../features/doctor/records/doctor_records_screen.dart';
+import '../../features/doctor/appointments/doctor_appointments_screen.dart';
+import '../../features/doctor/permissions/doctor_permissions_screen.dart';
 
-class AppRouter {
-  static final GoRouter router = GoRouter(
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(
     initialLocation: '/',
+    redirect: (context, state) {
+      final authState = ref.read(authControllerProvider);
+      final location = state.matchedLocation;
+
+      final isProtectedRoute =
+          location == '/patient-dashboard' || location == '/doctor-dashboard';
+
+      if (authState.isLoading) {
+        return isProtectedRoute ? '/' : null;
+      }
+
+      final user = authState.asData?.value;
+
+      if (user == null) {
+        return isProtectedRoute ? '/login' : null;
+      }
+
+      final String? dashboard = user.roles.contains('Doctor')
+          ? '/doctor-dashboard'
+          : user.roles.contains('Patient')
+          ? '/patient-dashboard'
+          : null;
+
+      if (dashboard == null) return '/login';
+
+      if (location == '/' || location == '/login' || location == '/register') {
+        return dashboard;
+      }
+
+      if (isProtectedRoute && location != dashboard) {
+        return dashboard;
+      }
+
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/',
@@ -24,15 +72,59 @@ class AppRouter {
         builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
-        path: '/patient-dashboard',
-        name: 'patient-dashboard',
-        builder: (context, state) => const PatientDashboardScreen(),
-      ),
-      GoRoute(
         path: '/doctor-dashboard',
         name: 'doctor-dashboard',
         builder: (context, state) => const DoctorDashboardScreen(),
       ),
+      GoRoute(
+        path: '/patient-records',
+        builder: (context, state) => const PatientRecordsScreen(),
+      ),
+      GoRoute(
+        path: '/patient-appointments',
+        builder: (context, state) => const PatientAppointmentsScreen(),
+      ),
+      GoRoute(
+        path: '/patient-doctors',
+        builder: (context, state) => const PatientDoctorsScreen(),
+      ),
+      GoRoute(
+        path: '/patient-permissions',
+        builder: (context, state) => const PatientPermissionsScreen(),
+      ),
+      GoRoute(
+        path: '/patient-profile',
+        builder: (context, state) => const PatientProfileScreen(),
+      ),
+      GoRoute(
+        path: '/patient-dashboard',
+        name: 'patient-dashboard',
+        builder: (context, state) => const PatientShellScreen(),
+      ),
+      GoRoute(
+        path: '/doctor-patients',
+        builder: (context, state) => const DoctorPatientsScreen(),
+      ),
+      GoRoute(
+        path: '/doctor-records',
+        builder: (context, state) => const DoctorRecordsScreen(),
+      ),
+      GoRoute(
+        path: '/doctor-appointments',
+        builder: (context, state) => const DoctorAppointmentsScreen(),
+      ),
+      GoRoute(
+        path: '/doctor-permissions',
+        builder: (context, state) => const DoctorPermissionsScreen(),
+      ),
     ],
   );
-}
+
+  ref.listen(authControllerProvider, (previous, next) {
+    router.refresh();
+  });
+
+  ref.onDispose(router.dispose);
+
+  return router;
+});

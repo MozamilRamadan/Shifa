@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../presentation/auth_controller.dart';
@@ -75,9 +76,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             context.go('/doctor-dashboard');
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Unsupported account role.'),
-              ),
+              const SnackBar(content: Text('Unsupported account role.')),
             );
           }
         },
@@ -167,6 +166,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                         return null;
                       },
+
+                      inputFormatters: [LengthLimitingTextInputFormatter(64)],
                     ),
                     const SizedBox(height: 20),
                     const Text(
@@ -200,6 +201,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                         return null;
                       },
+
+                      inputFormatters: [LengthLimitingTextInputFormatter(64)],
                     ),
                     const SizedBox(height: 12),
                     Align(
