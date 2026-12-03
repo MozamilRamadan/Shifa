@@ -53,4 +53,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get failedToLoadPermissions => 'Failed to load permissions';
+
+  @override
+  String get permissionRequests => 'Permission Requests';
+
+  @override
+  String get rejected => 'Rejected';
+
+  @override
+  String get doctorId => 'Doctor ID';
+
+  @override
+  String get createdAt => 'Requested At';
+
+  @override
+  String get expiresAt => 'Expires At';
 }

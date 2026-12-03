@@ -16,6 +16,10 @@
   "noPermissions": "No permission requests found",
   "retry": "Retry",
   "failedToLoadPermissions": "Failed to load permissions",
-  "permissionRequests": "Permission Requests"
+  "permissionRequests": "Permission Requests",
+  "rejected": "Rejected",
+  "doctorId": "Doctor ID",
+  "createdAt": "Requested At",
+  "expiresAt": "Expires At"
 
 }

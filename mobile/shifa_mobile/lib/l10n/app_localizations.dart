@@ -187,6 +187,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
+
+  /// No description provided for @failedToLoadPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load permissions'**
+  String get failedToLoadPermissions;
+
+  /// No description provided for @permissionRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission Requests'**
+  String get permissionRequests;
+
+  /// No description provided for @rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get rejected;
+
+  /// No description provided for @doctorId.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor ID'**
+  String get doctorId;
+
+  /// No description provided for @createdAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested At'**
+  String get createdAt;
+
+  /// No description provided for @expiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires At'**
+  String get expiresAt;
 }
 
 class _AppLocalizationsDelegate

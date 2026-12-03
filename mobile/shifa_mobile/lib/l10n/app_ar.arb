@@ -16,5 +16,9 @@
   "noPermissions": "لا توجد طلبات صلاحيات",
   "retry": "إعادة المحاولة",
   "failedToLoadPermissions": "فشل تحميل الصلاحيات",
-  "permissionRequests": "طلبات الصلاحيات"
+  "permissionRequests": "طلبات الصلاحيات",
+  "rejected": "مرفوضة",
+  "doctorId": "رقم الطبيب",
+  "createdAt": "تاريخ الطلب",
+  "expiresAt": "تاريخ الانتهاء"
 }

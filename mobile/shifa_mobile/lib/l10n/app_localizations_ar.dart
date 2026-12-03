@@ -53,4 +53,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get retry => 'إعادة المحاولة';
+
+  @override
+  String get failedToLoadPermissions => 'فشل تحميل الصلاحيات';
+
+  @override
+  String get permissionRequests => 'طلبات الصلاحيات';
+
+  @override
+  String get rejected => 'مرفوضة';
+
+  @override
+  String get doctorId => 'رقم الطبيب';
+
+  @override
+  String get createdAt => 'تاريخ الطلب';
+
+  @override
+  String get expiresAt => 'تاريخ الانتهاء';
 }
