@@ -13,18 +13,17 @@ class PagedMedicalRecordsResponse {
     required this.data,
   });
 
-  factory PagedMedicalRecordsResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PagedMedicalRecordsResponse.fromJson(Map<String, dynamic> json) {
     return PagedMedicalRecordsResponse(
       pageNumber: json['pageNumber'] as int,
       pageSize: json['pageSize'] as int,
       totalCount: json['totalCount'] as int,
       totalPages: json['totalPages'] as int,
       data: (json['data'] as List<dynamic>)
-          .map((item) => MedicalRecordResponse.fromJson(
-                item as Map<String, dynamic>,
-              ))
+          .map(
+            (item) =>
+                MedicalRecordResponse.fromJson(item as Map<String, dynamic>),
+          )
           .toList(),
     );
   }
@@ -53,9 +52,7 @@ class MedicalRecordResponse {
     required this.files,
   });
 
-  factory MedicalRecordResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory MedicalRecordResponse.fromJson(Map<String, dynamic> json) {
     return MedicalRecordResponse(
       id: json['id'] as int,
       title: json['title'] as String,
@@ -66,9 +63,11 @@ class MedicalRecordResponse {
       recordDate: DateTime.parse(json['recordDate'] as String),
       doctorName: json['doctorName'] as String,
       files: (json['files'] as List<dynamic>)
-          .map((item) => MedicalRecordFileResponse.fromJson(
-                item as Map<String, dynamic>,
-              ))
+          .map(
+            (item) => MedicalRecordFileResponse.fromJson(
+              item as Map<String, dynamic>,
+            ),
+          )
           .toList(),
     );
   }
@@ -89,9 +88,7 @@ class MedicalRecordFileResponse {
     required this.uploadedAt,
   });
 
-  factory MedicalRecordFileResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory MedicalRecordFileResponse.fromJson(Map<String, dynamic> json) {
     return MedicalRecordFileResponse(
       id: json['id'] as int,
       fileName: json['fileName'] as String,

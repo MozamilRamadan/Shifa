@@ -1,4 +1,3 @@
-
 class PagedDoctorsResponse {
   final List<DoctorResponse> items;
   final int pageNumber;
@@ -18,16 +17,10 @@ class PagedDoctorsResponse {
     required this.hasNextPage,
   });
 
-  factory PagedDoctorsResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PagedDoctorsResponse.fromJson(Map<String, dynamic> json) {
     return PagedDoctorsResponse(
       items: (json['items'] as List<dynamic>)
-          .map(
-            (item) => DoctorResponse.fromJson(
-              item as Map<String, dynamic>,
-            ),
-          )
+          .map((item) => DoctorResponse.fromJson(item as Map<String, dynamic>))
           .toList(),
       pageNumber: json['pageNumber'] as int,
       pageSize: json['pageSize'] as int,
@@ -58,9 +51,7 @@ class DoctorResponse {
     this.clinicAddress,
   });
 
-  factory DoctorResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory DoctorResponse.fromJson(Map<String, dynamic> json) {
     return DoctorResponse(
       doctorId: json['doctorId'] as int,
       userId: json['userId'] as int,

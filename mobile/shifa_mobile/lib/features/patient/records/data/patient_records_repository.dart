@@ -17,10 +17,7 @@ class PatientRecordsRepository {
 
     final recordsResponse = await _dio.get(
       'MedicalRecords/patient/$patientId',
-      queryParameters: {
-        'pageNumber': pageNumber,
-        'pageSize': pageSize,
-      },
+      queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
     );
 
     return PagedMedicalRecordsResponse.fromJson(

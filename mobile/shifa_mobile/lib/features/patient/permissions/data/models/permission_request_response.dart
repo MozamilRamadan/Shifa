@@ -15,9 +15,7 @@ class PermissionRequestResponse {
     this.expiresAt,
   });
 
-  factory PermissionRequestResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PermissionRequestResponse.fromJson(Map<String, dynamic> json) {
     return PermissionRequestResponse(
       id: json['id'] as int,
       doctorId: json['doctorId'] as int,

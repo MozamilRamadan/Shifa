@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,19 +18,11 @@ class LanguageSelector extends ConsumerWidget {
       tooltip: localizations.selectLanguage,
       initialValue: currentLanguage,
       onSelected: (languageCode) {
-        ref.read(localeProvider.notifier).setLocale(
-          Locale(languageCode),
-        );
+        ref.read(localeProvider.notifier).setLocale(Locale(languageCode));
       },
       itemBuilder: (context) => [
-        PopupMenuItem(
-          value: 'en',
-          child: Text(localizations.english),
-        ),
-        PopupMenuItem(
-          value: 'ar',
-          child: Text(localizations.arabic),
-        ),
+        PopupMenuItem(value: 'en', child: Text(localizations.english)),
+        PopupMenuItem(value: 'ar', child: Text(localizations.arabic)),
       ],
       child: Row(
         mainAxisSize: MainAxisSize.min,

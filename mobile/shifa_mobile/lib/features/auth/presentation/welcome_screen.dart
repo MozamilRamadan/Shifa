@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,20 +28,14 @@ class WelcomeScreen extends ConsumerWidget {
     });
 
     if (authState.isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
       body: SafeArea(
         child: Stack(
           children: [
-            Positioned(
-              top: 12,
-              right: 16,
-              child: const LanguageSelector(),
-            ),
+            Positioned(top: 12, right: 16, child: const LanguageSelector()),
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),

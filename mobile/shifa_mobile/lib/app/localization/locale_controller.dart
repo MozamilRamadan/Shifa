@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,7 +10,6 @@ class LocaleController extends Notifier<Locale?> {
   }
 }
 
-final localeProvider =
-    NotifierProvider<LocaleController, Locale?>(
+final localeProvider = NotifierProvider<LocaleController, Locale?>(
   LocaleController.new,
 );

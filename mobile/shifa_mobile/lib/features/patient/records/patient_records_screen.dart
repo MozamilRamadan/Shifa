@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,27 +11,20 @@ class PatientRecordsScreen extends ConsumerStatefulWidget {
       _PatientRecordsScreenState();
 }
 
-class _PatientRecordsScreenState
-    extends ConsumerState<PatientRecordsScreen> {
+class _PatientRecordsScreenState extends ConsumerState<PatientRecordsScreen> {
   int _pageNumber = 1;
   static const int _pageSize = 10;
 
   @override
   Widget build(BuildContext context) {
     final recordsAsync = ref.watch(
-      patientRecordsProvider(
-        (pageNumber: _pageNumber, pageSize: _pageSize),
-      ),
+      patientRecordsProvider((pageNumber: _pageNumber, pageSize: _pageSize)),
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Medical Records'),
-      ),
+      appBar: AppBar(title: const Text('Medical Records')),
       body: recordsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -42,9 +34,10 @@ class _PatientRecordsScreenState
               FilledButton(
                 onPressed: () {
                   ref.invalidate(
-                    patientRecordsProvider(
-                      (pageNumber: _pageNumber, pageSize: _pageSize),
-                    ),
+                    patientRecordsProvider((
+                      pageNumber: _pageNumber,
+                      pageSize: _pageSize,
+                    )),
                   );
                 },
                 child: const Text('Retry'),
@@ -56,9 +49,10 @@ class _PatientRecordsScreenState
           if (response.data.isEmpty) {
             return RefreshIndicator(
               onRefresh: () => ref.refresh(
-                patientRecordsProvider(
-                  (pageNumber: _pageNumber, pageSize: _pageSize),
-                ).future,
+                patientRecordsProvider((
+                  pageNumber: _pageNumber,
+                  pageSize: _pageSize,
+                )).future,
               ),
               child: ListView(
                 children: const [
@@ -71,9 +65,10 @@ class _PatientRecordsScreenState
 
           return RefreshIndicator(
             onRefresh: () => ref.refresh(
-              patientRecordsProvider(
-                (pageNumber: _pageNumber, pageSize: _pageSize),
-              ).future,
+              patientRecordsProvider((
+                pageNumber: _pageNumber,
+                pageSize: _pageSize,
+              )).future,
             ),
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
@@ -85,9 +80,7 @@ class _PatientRecordsScreenState
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Page $_pageNumber of ${response.totalPages}',
-                        ),
+                        Text('Page $_pageNumber of ${response.totalPages}'),
                         Row(
                           children: [
                             IconButton(
@@ -145,10 +138,7 @@ class _PatientRecordsScreenState
     );
   }
 
-  void _showRecordDetails(
-    BuildContext context,
-    dynamic record,
-  ) {
+  void _showRecordDetails(BuildContext context, dynamic record) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,

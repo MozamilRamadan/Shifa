@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,8 +11,7 @@ class PatientDoctorsScreen extends ConsumerStatefulWidget {
       _PatientDoctorsScreenState();
 }
 
-class _PatientDoctorsScreenState
-    extends ConsumerState<PatientDoctorsScreen> {
+class _PatientDoctorsScreenState extends ConsumerState<PatientDoctorsScreen> {
   final _searchController = TextEditingController();
   final _specializationController = TextEditingController();
 
@@ -35,10 +33,9 @@ class _PatientDoctorsScreenState
           ? null
           : _searchController.text.trim();
 
-      _specialization =
-          _specializationController.text.trim().isEmpty
-              ? null
-              : _specializationController.text.trim();
+      _specialization = _specializationController.text.trim().isEmpty
+          ? null
+          : _specializationController.text.trim();
 
       _pageNumber = 1;
     });
@@ -93,8 +90,7 @@ class _PatientDoctorsScreenState
           ),
           Expanded(
             child: doctorsAsync.when(
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, stack) => Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -102,9 +98,7 @@ class _PatientDoctorsScreenState
                     const Text('Failed to load doctors'),
                     const SizedBox(height: 8),
                     TextButton(
-                      onPressed: () => ref.invalidate(
-                        patientDoctorsProvider,
-                      ),
+                      onPressed: () => ref.invalidate(patientDoctorsProvider),
                       child: const Text('Retry'),
                     ),
                   ],
@@ -112,9 +106,7 @@ class _PatientDoctorsScreenState
               ),
               data: (result) {
                 if (result.items.isEmpty) {
-                  return const Center(
-                    child: Text('No doctors found'),
-                  );
+                  return const Center(child: Text('No doctors found'));
                 }
 
                 return Column(
@@ -132,9 +124,7 @@ class _PatientDoctorsScreenState
                           );
                         },
                         child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           itemCount: result.items.length,
                           itemBuilder: (context, index) {
                             final doctor = result.items[index];
@@ -147,8 +137,7 @@ class _PatientDoctorsScreenState
                                 ),
                                 title: Text(doctor.fullName),
                                 subtitle: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(doctor.specialization),
                                     if (doctor.qualification != null)
@@ -170,8 +159,7 @@ class _PatientDoctorsScreenState
                     Padding(
                       padding: const EdgeInsets.all(12),
                       child: Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             'Page ${result.pageNumber} of ${result.totalPages}',
@@ -180,17 +168,13 @@ class _PatientDoctorsScreenState
                             children: [
                               IconButton(
                                 onPressed: result.hasPreviousPage
-                                    ? () => setState(
-                                          () => _pageNumber--,
-                                        )
+                                    ? () => setState(() => _pageNumber--)
                                     : null,
                                 icon: const Icon(Icons.chevron_left),
                               ),
                               IconButton(
                                 onPressed: result.hasNextPage
-                                    ? () => setState(
-                                          () => _pageNumber++,
-                                        )
+                                    ? () => setState(() => _pageNumber++)
                                     : null,
                                 icon: const Icon(Icons.chevron_right),
                               ),

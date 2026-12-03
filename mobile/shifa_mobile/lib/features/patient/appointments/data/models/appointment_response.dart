@@ -1,4 +1,3 @@
-
 class PagedAppointmentsResponse {
   final int pageNumber;
   final int pageSize;
@@ -14,9 +13,7 @@ class PagedAppointmentsResponse {
     required this.data,
   });
 
-  factory PagedAppointmentsResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PagedAppointmentsResponse.fromJson(Map<String, dynamic> json) {
     return PagedAppointmentsResponse(
       pageNumber: json['pageNumber'] as int,
       pageSize: json['pageSize'] as int,
@@ -24,9 +21,8 @@ class PagedAppointmentsResponse {
       totalPages: json['totalPages'] as int,
       data: (json['data'] as List<dynamic>)
           .map(
-            (item) => AppointmentResponse.fromJson(
-              item as Map<String, dynamic>,
-            ),
+            (item) =>
+                AppointmentResponse.fromJson(item as Map<String, dynamic>),
           )
           .toList(),
     );
@@ -54,9 +50,7 @@ class AppointmentResponse {
     required this.status,
   });
 
-  factory AppointmentResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory AppointmentResponse.fromJson(Map<String, dynamic> json) {
     return AppointmentResponse(
       id: json['id'] as int,
       patientId: json['patientId'] as int,

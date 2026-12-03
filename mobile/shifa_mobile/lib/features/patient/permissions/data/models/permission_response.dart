@@ -13,9 +13,7 @@ class PagedPermissionsResponse {
     required this.data,
   });
 
-  factory PagedPermissionsResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PagedPermissionsResponse.fromJson(Map<String, dynamic> json) {
     return PagedPermissionsResponse(
       pageNumber: json['pageNumber'] as int,
       pageSize: json['pageSize'] as int,
@@ -23,9 +21,7 @@ class PagedPermissionsResponse {
       totalPages: json['totalPages'] as int,
       data: (json['data'] as List<dynamic>)
           .map(
-            (item) => PermissionResponse.fromJson(
-              item as Map<String, dynamic>,
-            ),
+            (item) => PermissionResponse.fromJson(item as Map<String, dynamic>),
           )
           .toList(),
     );
@@ -49,9 +45,7 @@ class PermissionResponse {
     this.expiresAt,
   });
 
-  factory PermissionResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PermissionResponse.fromJson(Map<String, dynamic> json) {
     return PermissionResponse(
       id: json['id'] as int,
       doctorId: json['doctorId'] as int,

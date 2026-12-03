@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'localization/locale_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'router/app_router.dart';
@@ -13,10 +13,9 @@ class ShifaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-final locale = ref.watch(localeProvider);
+    final locale = ref.watch(localeProvider);
     return MaterialApp.router(
-      onGenerateTitle: (context) =>
-          AppLocalizations.of(context)!.appTitle,
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

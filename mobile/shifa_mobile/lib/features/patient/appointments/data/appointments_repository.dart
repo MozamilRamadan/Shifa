@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 
 import 'models/appointment_response.dart';
@@ -14,10 +13,7 @@ class AppointmentsRepository {
   }) async {
     final response = await _dio.get(
       'Appointments/my-patient-appointments',
-      queryParameters: {
-        'pageNumber': pageNumber,
-        'pageSize': pageSize,
-      },
+      queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
     );
 
     return PagedAppointmentsResponse.fromJson(

@@ -62,7 +62,16 @@ class PatientPermissionsScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text('${l10n.doctorId}: ${permission.doctorId}'),
-                        Text('${l10n.permissionStatus}: ${permission.status}'),
+                        Text(
+                          '${l10n.permissionStatus}: '
+                          '${switch (permission.status) {
+                            'Pending' => l10n.pending,
+                            'Approved' => l10n.approved,
+                            'Rejected' => l10n.rejected,
+                            'Revoked' => l10n.revoked,
+                            _ => permission.status,
+                          }}',
+                        ),
                         Text(
                           '${l10n.createdAt}: '
                           '${permission.createdAt.toLocal()}',

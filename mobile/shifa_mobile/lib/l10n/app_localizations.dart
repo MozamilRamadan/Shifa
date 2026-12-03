@@ -223,6 +223,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expires At'**
   String get expiresAt;
+
+  /// No description provided for @approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approve;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @permissionApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission approved successfully'**
+  String get permissionApproved;
+
+  /// No description provided for @permissionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission rejected successfully'**
+  String get permissionRejected;
+
+  /// No description provided for @revoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get revoke;
+
+  /// No description provided for @myPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'My Patients'**
+  String get myPatients;
+
+  /// No description provided for @failedToLoadPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load patients'**
+  String get failedToLoadPatients;
+
+  /// No description provided for @noApprovedPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'No approved patients yet'**
+  String get noApprovedPatients;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @medicalRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Records'**
+  String get medicalRecords;
+
+  /// No description provided for @failedToLoadRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load medical records'**
+  String get failedToLoadRecords;
+
+  /// No description provided for @noMedicalRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No medical records found'**
+  String get noMedicalRecords;
+
+  /// No description provided for @diagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosis'**
+  String get diagnosis;
+
+  /// No description provided for @doctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get doctor;
+
+  /// No description provided for @recordDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get recordDate;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @treatment.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment'**
+  String get treatment;
+
+  /// No description provided for @prescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescription'**
+  String get prescription;
+
+  /// No description provided for @attachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get attachments;
+
+  /// No description provided for @createMedicalRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Medical Record'**
+  String get createMedicalRecord;
+
+  /// No description provided for @recordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get recordTitle;
+
+  /// No description provided for @createRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Record'**
+  String get createRecord;
+
+  /// No description provided for @titleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title is required'**
+  String get titleRequired;
+
+  /// No description provided for @diagnosisRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosis is required'**
+  String get diagnosisRequired;
+
+  /// No description provided for @recordCreatedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical record created successfully'**
+  String get recordCreatedSuccessfully;
+
+  /// No description provided for @failedToCreateRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create medical record'**
+  String get failedToCreateRecord;
+
+  /// No description provided for @myAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'My Appointments'**
+  String get myAppointments;
+
+  /// No description provided for @failedToLoadAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load appointments'**
+  String get failedToLoadAppointments;
+
+  /// No description provided for @noAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'No appointments found'**
+  String get noAppointments;
 }
 
 class _AppLocalizationsDelegate

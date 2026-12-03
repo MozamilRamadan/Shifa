@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/doctor/records/doctor_record_details_screen.dart';
 import '../../features/patient/dashboard/patient_shell_screen.dart';
 import '../../features/profile/patient_profile_screen.dart';
 import '../../features/patient/records/patient_records_screen.dart';
@@ -20,47 +21,45 @@ import '../../features/doctor/permissions/doctor_permissions_screen.dart';
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
-   
-redirect: (context, state) {
-  final authState = ref.read(authControllerProvider);
-  final location = state.matchedLocation;
 
-  final isPatientRoute = location.startsWith('/patient-');
-  final isDoctorRoute = location.startsWith('/doctor-');
-  final isProtectedRoute = isPatientRoute || isDoctorRoute;
+    redirect: (context, state) {
+      final authState = ref.read(authControllerProvider);
+      final location = state.matchedLocation;
 
-  if (authState.isLoading) {
-    return isProtectedRoute ? '/' : null;
-  }
+      final isPatientRoute = location.startsWith('/patient-');
+      final isDoctorRoute = location.startsWith('/doctor-');
+      final isProtectedRoute = isPatientRoute || isDoctorRoute;
 
-  final user = authState.asData?.value;
+      if (authState.isLoading) {
+        return isProtectedRoute ? '/' : null;
+      }
 
-  if (user == null) {
-    return isProtectedRoute ? '/login' : null;
-  }
+      final user = authState.asData?.value;
 
-  final isDoctor = user.roles.contains('Doctor');
-  final isPatient = user.roles.contains('Patient');
+      if (user == null) {
+        return isProtectedRoute ? '/login' : null;
+      }
 
-  final dashboard = isDoctor
-      ? '/doctor-dashboard'
-      : isPatient
+      final isDoctor = user.roles.contains('Doctor');
+      final isPatient = user.roles.contains('Patient');
+
+      final dashboard = isDoctor
+          ? '/doctor-dashboard'
+          : isPatient
           ? '/patient-dashboard'
           : null;
 
-  if (dashboard == null) return '/login';
+      if (dashboard == null) return '/login';
 
-  if (location == '/' ||
-      location == '/login' ||
-      location == '/register') {
-    return dashboard;
-  }
+      if (location == '/' || location == '/login' || location == '/register') {
+        return dashboard;
+      }
 
-  if (isPatientRoute && !isPatient) return dashboard;
-  if (isDoctorRoute && !isDoctor) return dashboard;
+      if (isPatientRoute && !isPatient) return dashboard;
+      if (isDoctorRoute && !isDoctor) return dashboard;
 
-  return null;
-},
+      return null;
+    },
 
     routes: [
       GoRoute(
@@ -113,7 +112,8 @@ redirect: (context, state) {
       ),
       GoRoute(
         path: '/doctor-records',
-        builder: (context, state) => const DoctorRecordsScreen(),
+        builder: (context, state) =>
+            DoctorRecordsScreen(patientId: state.extra as int),
       ),
       GoRoute(
         path: '/doctor-appointments',
@@ -122,6 +122,11 @@ redirect: (context, state) {
       GoRoute(
         path: '/doctor-permissions',
         builder: (context, state) => const DoctorPermissionsScreen(),
+      ),
+      GoRoute(
+        path: '/doctor-record-details',
+        builder: (context, state) =>
+            DoctorRecordDetailsScreen(recordId: state.extra as int),
       ),
     ],
   );

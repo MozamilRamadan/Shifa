@@ -71,4 +71,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expiresAt => 'Expires At';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get permissionApproved => 'Permission approved successfully';
+
+  @override
+  String get permissionRejected => 'Permission rejected successfully';
+
+  @override
+  String get revoke => 'Revoke';
+
+  @override
+  String get myPatients => 'My Patients';
+
+  @override
+  String get failedToLoadPatients => 'Failed to load patients';
+
+  @override
+  String get noApprovedPatients => 'No approved patients yet';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get medicalRecords => 'Medical Records';
+
+  @override
+  String get failedToLoadRecords => 'Failed to load medical records';
+
+  @override
+  String get noMedicalRecords => 'No medical records found';
+
+  @override
+  String get diagnosis => 'Diagnosis';
+
+  @override
+  String get doctor => 'Doctor';
+
+  @override
+  String get recordDate => 'Date';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get treatment => 'Treatment';
+
+  @override
+  String get prescription => 'Prescription';
+
+  @override
+  String get attachments => 'Attachments';
+
+  @override
+  String get createMedicalRecord => 'Create Medical Record';
+
+  @override
+  String get recordTitle => 'Title';
+
+  @override
+  String get createRecord => 'Create Record';
+
+  @override
+  String get titleRequired => 'Title is required';
+
+  @override
+  String get diagnosisRequired => 'Diagnosis is required';
+
+  @override
+  String get recordCreatedSuccessfully => 'Medical record created successfully';
+
+  @override
+  String get failedToCreateRecord => 'Failed to create medical record';
+
+  @override
+  String get myAppointments => 'My Appointments';
+
+  @override
+  String get failedToLoadAppointments => 'Failed to load appointments';
+
+  @override
+  String get noAppointments => 'No appointments found';
 }

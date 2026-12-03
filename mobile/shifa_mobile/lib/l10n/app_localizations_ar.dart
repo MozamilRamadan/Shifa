@@ -71,4 +71,94 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get expiresAt => 'تاريخ الانتهاء';
+
+  @override
+  String get approve => 'موافقة';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get permissionApproved => 'تمت الموافقة على الصلاحية بنجاح';
+
+  @override
+  String get permissionRejected => 'تم رفض الصلاحية بنجاح';
+
+  @override
+  String get revoke => 'سحب الصلاحية';
+
+  @override
+  String get myPatients => 'مرضاي';
+
+  @override
+  String get failedToLoadPatients => 'فشل تحميل المرضى';
+
+  @override
+  String get noApprovedPatients => 'لا يوجد مرضى معتمدون حتى الآن';
+
+  @override
+  String get previous => 'السابق';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get medicalRecords => 'السجلات الطبية';
+
+  @override
+  String get failedToLoadRecords => 'فشل تحميل السجلات الطبية';
+
+  @override
+  String get noMedicalRecords => 'لا توجد سجلات طبية';
+
+  @override
+  String get diagnosis => 'التشخيص';
+
+  @override
+  String get doctor => 'الطبيب';
+
+  @override
+  String get recordDate => 'التاريخ';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
+  String get treatment => 'العلاج';
+
+  @override
+  String get prescription => 'الوصفة الطبية';
+
+  @override
+  String get attachments => 'المرفقات';
+
+  @override
+  String get createMedicalRecord => 'إنشاء سجل طبي';
+
+  @override
+  String get recordTitle => 'العنوان';
+
+  @override
+  String get createRecord => 'إنشاء السجل';
+
+  @override
+  String get titleRequired => 'العنوان مطلوب';
+
+  @override
+  String get diagnosisRequired => 'التشخيص مطلوب';
+
+  @override
+  String get recordCreatedSuccessfully => 'تم إنشاء السجل الطبي بنجاح';
+
+  @override
+  String get failedToCreateRecord => 'فشل إنشاء السجل الطبي';
+
+  @override
+  String get myAppointments => 'مواعيدي';
+
+  @override
+  String get failedToLoadAppointments => 'فشل تحميل المواعيد';
+
+  @override
+  String get noAppointments => 'لا توجد مواعيد';
 }

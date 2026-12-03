@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,19 +19,16 @@ class _PatientAppointmentsScreenState
   @override
   Widget build(BuildContext context) {
     final appointmentsAsync = ref.watch(
-      patientAppointmentsProvider(
-        (pageNumber: _pageNumber, pageSize: _pageSize),
-      ),
+      patientAppointmentsProvider((
+        pageNumber: _pageNumber,
+        pageSize: _pageSize,
+      )),
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Appointments'),
-      ),
+      appBar: AppBar(title: const Text('My Appointments')),
       body: appointmentsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -42,9 +38,10 @@ class _PatientAppointmentsScreenState
               FilledButton(
                 onPressed: () {
                   ref.invalidate(
-                    patientAppointmentsProvider(
-                      (pageNumber: _pageNumber, pageSize: _pageSize),
-                    ),
+                    patientAppointmentsProvider((
+                      pageNumber: _pageNumber,
+                      pageSize: _pageSize,
+                    )),
                   );
                 },
                 child: const Text('Retry'),
@@ -56,9 +53,10 @@ class _PatientAppointmentsScreenState
           if (response.data.isEmpty) {
             return RefreshIndicator(
               onRefresh: () => ref.refresh(
-                patientAppointmentsProvider(
-                  (pageNumber: _pageNumber, pageSize: _pageSize),
-                ).future,
+                patientAppointmentsProvider((
+                  pageNumber: _pageNumber,
+                  pageSize: _pageSize,
+                )).future,
               ),
               child: ListView(
                 children: const [
@@ -71,9 +69,10 @@ class _PatientAppointmentsScreenState
 
           return RefreshIndicator(
             onRefresh: () => ref.refresh(
-              patientAppointmentsProvider(
-                (pageNumber: _pageNumber, pageSize: _pageSize),
-              ).future,
+              patientAppointmentsProvider((
+                pageNumber: _pageNumber,
+                pageSize: _pageSize,
+              )).future,
             ),
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
@@ -108,10 +107,7 @@ class _PatientAppointmentsScreenState
                     ),
                     isThreeLine: true,
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _showAppointmentDetails(
-                      context,
-                      appointment,
-                    ),
+                    onTap: () => _showAppointmentDetails(context, appointment),
                   ),
                 );
               },
@@ -150,10 +146,7 @@ class _PatientAppointmentsScreenState
     );
   }
 
-  void _showAppointmentDetails(
-    BuildContext context,
-    dynamic appointment,
-  ) {
+  void _showAppointmentDetails(BuildContext context, dynamic appointment) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -173,14 +166,8 @@ class _PatientAppointmentsScreenState
                 _detail('Status', appointment.status),
                 _detail('Reason', appointment.reason),
                 _detail('Notes', appointment.notes),
-                _detail(
-                  'Start',
-                  appointment.startAt.toLocal().toString(),
-                ),
-                _detail(
-                  'End',
-                  appointment.endAt.toLocal().toString(),
-                ),
+                _detail('Start', appointment.startAt.toLocal().toString()),
+                _detail('End', appointment.endAt.toLocal().toString()),
                 _detail('Doctor ID', appointment.doctorId.toString()),
               ],
             ),
