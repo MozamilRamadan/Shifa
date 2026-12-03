@@ -21,41 +21,48 @@ import '../../features/doctor/permissions/doctor_permissions_screen.dart';
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
-    redirect: (context, state) {
-      final authState = ref.read(authControllerProvider);
-      final location = state.matchedLocation;
+   
+redirect: (context, state) {
+  final authState = ref.read(authControllerProvider);
+  final location = state.matchedLocation;
 
-      final isProtectedRoute =
-          location == '/patient-dashboard' || location == '/doctor-dashboard';
+  final isPatientRoute = location.startsWith('/patient-');
+  final isDoctorRoute = location.startsWith('/doctor-');
+  final isProtectedRoute = isPatientRoute || isDoctorRoute;
 
-      if (authState.isLoading) {
-        return isProtectedRoute ? '/' : null;
-      }
+  if (authState.isLoading) {
+    return isProtectedRoute ? '/' : null;
+  }
 
-      final user = authState.asData?.value;
+  final user = authState.asData?.value;
 
-      if (user == null) {
-        return isProtectedRoute ? '/login' : null;
-      }
+  if (user == null) {
+    return isProtectedRoute ? '/login' : null;
+  }
 
-      final String? dashboard = user.roles.contains('Doctor')
-          ? '/doctor-dashboard'
-          : user.roles.contains('Patient')
+  final isDoctor = user.roles.contains('Doctor');
+  final isPatient = user.roles.contains('Patient');
+
+  final dashboard = isDoctor
+      ? '/doctor-dashboard'
+      : isPatient
           ? '/patient-dashboard'
           : null;
 
-      if (dashboard == null) return '/login';
+  if (dashboard == null) return '/login';
 
-      if (location == '/' || location == '/login' || location == '/register') {
-        return dashboard;
-      }
+  if (location == '/' ||
+      location == '/login' ||
+      location == '/register') {
+    return dashboard;
+  }
 
-      if (isProtectedRoute && location != dashboard) {
-        return dashboard;
-      }
+  if (isPatientRoute && !isPatient) return dashboard;
+  if (isDoctorRoute && !isDoctor) return dashboard;
 
-      return null;
-    },
+  return null;
+},
+
     routes: [
       GoRoute(
         path: '/',

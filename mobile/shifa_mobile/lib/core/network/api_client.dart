@@ -7,7 +7,8 @@ import 'auth_interceptor.dart';
 final dioProvider = Provider<Dio>((ref) {
   final dio = Dio(
     BaseOptions(
-      baseUrl: 'http://localhost:5123/api/',
+      //baseUrl: 'http://localhost:5123/api/',
+      baseUrl: 'http://192.168.0.157/api/',
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 15),
       sendTimeout: const Duration(seconds: 15),
