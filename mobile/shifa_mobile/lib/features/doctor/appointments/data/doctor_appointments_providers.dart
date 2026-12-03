@@ -20,3 +20,23 @@ final doctorAppointmentsProvider = FutureProvider.family<
         pageSize: params.pageSize,
       );
 });
+final updateAppointmentStatusProvider =
+    Provider<Future<void> Function({
+  required int appointmentId,
+  required String status,
+  String? notes,
+})>((ref) {
+  final repository = ref.watch(doctorAppointmentsRepositoryProvider);
+
+  return ({
+    required int appointmentId,
+    required String status,
+    String? notes,
+  }) {
+    return repository.updateAppointmentStatus(
+      appointmentId: appointmentId,
+      status: status,
+      notes: notes,
+    );
+  };
+});

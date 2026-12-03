@@ -17,6 +17,41 @@ class _DoctorAppointmentsScreenState
   int _pageNumber = 1;
   final int _pageSize = 10;
 
+final Set<int> _updatingAppointments = {};
+
+Future<void> _confirmAppointment(int appointmentId) async {
+  setState(() => _updatingAppointments.add(appointmentId));
+
+  try {
+    await ref.read(updateAppointmentStatusProvider)(
+      appointmentId: appointmentId,
+      status: 'Confirmed',
+    );
+
+    ref.invalidate(
+      doctorAppointmentsProvider((
+        pageNumber: _pageNumber,
+        pageSize: _pageSize,
+      )),
+    );
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Appointment confirmed')),
+      );
+    }
+  } catch (e) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to confirm appointment')),
+      );
+    }
+  } finally {
+    if (mounted) {
+      setState(() => _updatingAppointments.remove(appointmentId));
+    }
+  }
+}
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

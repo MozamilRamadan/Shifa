@@ -42,12 +42,6 @@ class DoctorDashboardScreen extends ConsumerWidget {
               route: '/doctor-patients',
             ),
             _DoctorFeatureCard(
-              icon: Icons.folder_shared_outlined,
-              title: 'Medical Records',
-              description: 'Manage patient medical records',
-              route: '/doctor-records',
-            ),
-            _DoctorFeatureCard(
               icon: Icons.calendar_month_outlined,
               title: 'Appointments',
               description: 'Manage your appointments',

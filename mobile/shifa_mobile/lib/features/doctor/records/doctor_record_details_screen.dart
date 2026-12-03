@@ -71,10 +71,6 @@ class DoctorRecordDetailsScreen extends ConsumerWidget {
                 value: record.prescription!,
               ),
             _DetailRow(
-              label: l10n.doctor,
-              value: record.doctorName,
-            ),
-            _DetailRow(
               label: l10n.recordDate,
               value: record.recordDate
                   .toLocal()

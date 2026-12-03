@@ -119,9 +119,6 @@ class _DoctorRecordsScreenState
                                     '${l10n.diagnosis}: ${record.diagnosis}',
                                   ),
                                   Text(
-                                    '${l10n.doctor}: ${record.doctorName}',
-                                  ),
-                                  Text(
                                     '${l10n.recordDate}: '
                                     '${record.recordDate.toLocal().toString().split(' ').first}',
                                   ),

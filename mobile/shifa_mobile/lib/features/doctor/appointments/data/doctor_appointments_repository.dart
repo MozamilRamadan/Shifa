@@ -23,4 +23,17 @@ class DoctorAppointmentsRepository {
       Map<String, dynamic>.from(response.data),
     );
   }
+  Future<void> updateAppointmentStatus({
+  required int appointmentId,
+  required String status,
+  String? notes,
+}) async {
+  await _dio.put(
+    'Appointments/$appointmentId/status',
+    data: {
+      'status': status,
+      if (notes != null) 'notes': notes,
+    },
+  );
+}
 }

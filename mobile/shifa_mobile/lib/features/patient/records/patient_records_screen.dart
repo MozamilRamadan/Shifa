@@ -119,7 +119,6 @@ class _PatientRecordsScreenState extends ConsumerState<PatientRecordsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Diagnosis: ${record.diagnosis}'),
-                        Text('Doctor: ${record.doctorName}'),
                         Text(
                           'Date: ${record.recordDate.toLocal().toString().split(' ').first}',
                         ),

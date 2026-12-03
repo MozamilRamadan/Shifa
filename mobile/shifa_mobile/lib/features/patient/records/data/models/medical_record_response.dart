@@ -37,7 +37,6 @@ class MedicalRecordResponse {
   final String? treatment;
   final String? prescription;
   final DateTime recordDate;
-  final String doctorName;
   final List<MedicalRecordFileResponse> files;
 
   const MedicalRecordResponse({
@@ -48,7 +47,6 @@ class MedicalRecordResponse {
     this.treatment,
     this.prescription,
     required this.recordDate,
-    required this.doctorName,
     required this.files,
   });
 
@@ -61,7 +59,6 @@ class MedicalRecordResponse {
       treatment: json['treatment'] as String?,
       prescription: json['prescription'] as String?,
       recordDate: DateTime.parse(json['recordDate'] as String),
-      doctorName: json['doctorName'] as String,
       files: (json['files'] as List<dynamic>)
           .map(
             (item) => MedicalRecordFileResponse.fromJson(
