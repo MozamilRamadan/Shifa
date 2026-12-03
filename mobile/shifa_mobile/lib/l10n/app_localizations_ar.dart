@@ -17,4 +17,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get login => 'تسجيل الدخول';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get english => 'الإنجليزية';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get selectLanguage => 'اختر اللغة';
+
+  @override
+  String get permissions => 'الصلاحيات';
+
+  @override
+  String get requestPermission => 'طلب صلاحية الوصول';
+
+  @override
+  String get permissionStatus => 'حالة الصلاحية';
+
+  @override
+  String get pending => 'قيد الانتظار';
+
+  @override
+  String get approved => 'موافق عليها';
+
+  @override
+  String get revoked => 'ملغاة';
+
+  @override
+  String get noPermissions => 'لا توجد طلبات صلاحيات';
+
+  @override
+  String get retry => 'إعادة المحاولة';
 }

@@ -2,5 +2,19 @@
   "@@locale": "ar",
   "appTitle": "شفاء",
   "welcome": "مرحباً",
-  "login": "تسجيل الدخول"
+  "login": "تسجيل الدخول",
+  "language": "اللغة",
+  "english": "الإنجليزية",
+  "arabic": "العربية",
+  "selectLanguage": "اختر اللغة",
+  "permissions": "الصلاحيات",
+  "requestPermission": "طلب صلاحية الوصول",
+  "permissionStatus": "حالة الصلاحية",
+  "pending": "قيد الانتظار",
+  "approved": "موافق عليها",
+  "revoked": "ملغاة",
+  "noPermissions": "لا توجد طلبات صلاحيات",
+  "retry": "إعادة المحاولة",
+  "failedToLoadPermissions": "فشل تحميل الصلاحيات",
+  "permissionRequests": "طلبات الصلاحيات"
 }

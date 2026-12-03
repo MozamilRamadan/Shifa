@@ -17,4 +17,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get login => 'Login';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get arabic => 'Arabic';
+
+  @override
+  String get selectLanguage => 'Select language';
+
+  @override
+  String get permissions => 'Permissions';
+
+  @override
+  String get requestPermission => 'Request Access';
+
+  @override
+  String get permissionStatus => 'Permission Status';
+
+  @override
+  String get pending => 'Pending';
+
+  @override
+  String get approved => 'Approved';
+
+  @override
+  String get revoked => 'Revoked';
+
+  @override
+  String get noPermissions => 'No permission requests found';
+
+  @override
+  String get retry => 'Retry';
 }

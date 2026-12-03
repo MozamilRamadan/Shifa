@@ -2,5 +2,20 @@
   "@@locale": "en",
   "appTitle": "Shifa",
   "welcome": "Welcome",
-  "login": "Login"
+  "login": "Login",
+  "language": "Language",
+  "english": "English",
+  "arabic": "Arabic",
+  "selectLanguage": "Select language",
+  "permissions": "Permissions",
+  "requestPermission": "Request Access",
+  "permissionStatus": "Permission Status",
+  "pending": "Pending",
+  "approved": "Approved",
+  "revoked": "Revoked",
+  "noPermissions": "No permission requests found",
+  "retry": "Retry",
+  "failedToLoadPermissions": "Failed to load permissions",
+  "permissionRequests": "Permission Requests"
+
 }

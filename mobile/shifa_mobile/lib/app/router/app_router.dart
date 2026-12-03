@@ -11,7 +11,6 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
-import '../../features/patient/dashboard/patient_dashboard_screen.dart';
 import '../../features/doctor/dashboard/doctor_dashboard_screen.dart';
 import '../../features/doctor/patients/doctor_patients_screen.dart';
 import '../../features/doctor/records/doctor_records_screen.dart';
