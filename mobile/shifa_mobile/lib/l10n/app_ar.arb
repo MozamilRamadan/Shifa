@@ -51,5 +51,20 @@
   "failedToCreateRecord": "فشل إنشاء السجل الطبي",
   "myAppointments": "مواعيدي",
   "failedToLoadAppointments": "فشل تحميل المواعيد",
-  "noAppointments": "لا توجد مواعيد"
+  "noAppointments": "لا توجد مواعيد",
+  "pending": "قيد الانتظار",
+  "confirmed": "مؤكد",
+  "completed": "مكتمل",
+  "cancelled": "ملغي",
+  "noShow": "لم يحضر",
+  "cancelAppointmentTitle": "إلغاء الموعد؟",
+  "cancelAppointmentMessage": "هل أنت متأكد أنك تريد إلغاء هذا الموعد؟",
+  "no": "لا",
+  "yesCancel": "نعم، ألغِ الموعد",
+  "completeAppointmentTitle": "إنهاء الموعد؟",
+  "completeAppointmentMessage": "هل أنت متأكد من تسجيل الموعد كمكتمل؟",
+  "noShowTitle": "تسجيل عدم الحضور؟",
+  "noShowMessage": "هل أنت متأكد أن المريض لم يحضر؟",
+  "yesComplete": "نعم، أنهِ الموعد",
+  "yesNoShow": "نعم، سجّل عدم الحضور"
 }

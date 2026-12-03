@@ -161,4 +161,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAppointments => 'No appointments found';
+
+  @override
+  String get confirmed => 'Confirmed';
+
+  @override
+  String get completed => 'Completed';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get noShow => 'No Show';
+
+  @override
+  String get cancelAppointmentTitle => 'Cancel appointment?';
+
+  @override
+  String get cancelAppointmentMessage =>
+      'Are you sure you want to cancel this appointment?';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get yesCancel => 'Yes, cancel';
+
+  @override
+  String get completeAppointmentTitle => 'Complete appointment?';
+
+  @override
+  String get completeAppointmentMessage =>
+      'Are you sure you want to mark this appointment as completed?';
+
+  @override
+  String get noShowTitle => 'Mark as No Show?';
+
+  @override
+  String get noShowMessage => 'Are you sure the patient did not attend?';
+
+  @override
+  String get yesComplete => 'Yes, complete';
+
+  @override
+  String get yesNoShow => 'Yes, mark as no show';
 }

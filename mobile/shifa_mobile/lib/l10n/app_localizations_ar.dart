@@ -161,4 +161,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noAppointments => 'لا توجد مواعيد';
+
+  @override
+  String get confirmed => 'مؤكد';
+
+  @override
+  String get completed => 'مكتمل';
+
+  @override
+  String get cancelled => 'ملغي';
+
+  @override
+  String get noShow => 'لم يحضر';
+
+  @override
+  String get cancelAppointmentTitle => 'إلغاء الموعد؟';
+
+  @override
+  String get cancelAppointmentMessage =>
+      'هل أنت متأكد أنك تريد إلغاء هذا الموعد؟';
+
+  @override
+  String get no => 'لا';
+
+  @override
+  String get yesCancel => 'نعم، ألغِ الموعد';
+
+  @override
+  String get completeAppointmentTitle => 'إنهاء الموعد؟';
+
+  @override
+  String get completeAppointmentMessage =>
+      'هل أنت متأكد من تسجيل الموعد كمكتمل؟';
+
+  @override
+  String get noShowTitle => 'تسجيل عدم الحضور؟';
+
+  @override
+  String get noShowMessage => 'هل أنت متأكد أن المريض لم يحضر؟';
+
+  @override
+  String get yesComplete => 'نعم، أنهِ الموعد';
+
+  @override
+  String get yesNoShow => 'نعم، سجّل عدم الحضور';
 }

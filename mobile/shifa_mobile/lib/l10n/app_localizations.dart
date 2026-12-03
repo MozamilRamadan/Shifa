@@ -403,6 +403,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No appointments found'**
   String get noAppointments;
+
+  /// No description provided for @confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get confirmed;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelled;
+
+  /// No description provided for @noShow.
+  ///
+  /// In en, this message translates to:
+  /// **'No Show'**
+  String get noShow;
+
+  /// No description provided for @cancelAppointmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel appointment?'**
+  String get cancelAppointmentTitle;
+
+  /// No description provided for @cancelAppointmentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this appointment?'**
+  String get cancelAppointmentMessage;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @yesCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel'**
+  String get yesCancel;
+
+  /// No description provided for @completeAppointmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete appointment?'**
+  String get completeAppointmentTitle;
+
+  /// No description provided for @completeAppointmentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to mark this appointment as completed?'**
+  String get completeAppointmentMessage;
+
+  /// No description provided for @noShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as No Show?'**
+  String get noShowTitle;
+
+  /// No description provided for @noShowMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure the patient did not attend?'**
+  String get noShowMessage;
+
+  /// No description provided for @yesComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, complete'**
+  String get yesComplete;
+
+  /// No description provided for @yesNoShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, mark as no show'**
+  String get yesNoShow;
 }
 
 class _AppLocalizationsDelegate

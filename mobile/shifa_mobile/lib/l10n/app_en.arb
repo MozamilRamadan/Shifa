@@ -51,7 +51,21 @@
   "failedToCreateRecord": "Failed to create medical record",
   "myAppointments": "My Appointments",
   "failedToLoadAppointments": "Failed to load appointments",
-  "noAppointments": "No appointments found"
+  "noAppointments": "No appointments found","pending": "Pending",
+  "confirmed": "Confirmed",
+  "completed": "Completed",
+  "cancelled": "Cancelled",
+  "noShow": "No Show",
+  "cancelAppointmentTitle": "Cancel appointment?",
+  "cancelAppointmentMessage": "Are you sure you want to cancel this appointment?",
+  "no": "No",
+  "yesCancel": "Yes, cancel",
+  "completeAppointmentTitle": "Complete appointment?",
+  "completeAppointmentMessage": "Are you sure you want to mark this appointment as completed?",
+  "noShowTitle": "Mark as No Show?",
+  "noShowMessage": "Are you sure the patient did not attend?",
+  "yesComplete": "Yes, complete",
+  "yesNoShow": "Yes, mark as no show"
 
 
 }
