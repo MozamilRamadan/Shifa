@@ -1,0 +1,78 @@
+
+import {
+  Activity,
+  CalendarDays,
+  ClipboardList,
+  HeartPulse,
+  Home,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  Stethoscope,
+  UserRound,
+  Users,
+} from "lucide-react";
+
+const navigation = [
+  { label: "Dashboard", icon: Home, active: true },
+  { label: "Users Management", icon: Users },
+  { label: "Doctors", icon: Stethoscope },
+  { label: "Patients", icon: UserRound },
+  { label: "Permissions", icon: ShieldCheck },
+  { label: "Medical Records", icon: ClipboardList },
+  { label: "Appointments", icon: CalendarDays },
+  { label: "System Logs", icon: Activity },
+  { label: "Settings", icon: Settings },
+];
+
+export default function Sidebar() {
+  return (
+    <aside className="fixed inset-y-0 left-0 z-40 flex w-[258px] flex-col bg-[#10213B] text-white">
+      <div className="flex h-[105px] items-center gap-3 border-b border-white/10 px-8">
+        <HeartPulse size={43} className="text-sky-400" />
+        <div>
+          <h1 className="text-[27px] font-bold tracking-tight">Shifa</h1>
+          <p className="text-[11px] text-slate-300">Smart Healthcare</p>
+        </div>
+      </div>
+
+      <nav className="flex-1 space-y-1 pt-8">
+        {navigation.map(({ label, icon: Icon, active }) => (
+          <button
+            key={label}
+            className={`relative flex h-[57px] w-full items-center gap-5 px-8 text-left text-sm transition-colors ${
+              active
+                ? "bg-[#173C68] text-white"
+                : "text-slate-300 hover:bg-white/5 hover:text-white"
+            }`}
+          >
+            {active && (
+              <span className="absolute inset-y-0 left-0 w-[4px] rounded-r bg-cyan-400" />
+            )}
+            <Icon size={22} strokeWidth={2} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="mx-6 border-t border-white/15 py-5">
+        <button className="flex h-12 items-center gap-5 px-3 text-sm text-slate-300 hover:text-white">
+          <LogOut size={22} />
+          Logout
+        </button>
+      </div>
+
+      <div className="m-4 rounded-xl border border-blue-300/15 bg-[#1A3153] p-4">
+        <div className="flex items-center gap-3">
+          <ShieldCheck size={30} className="text-sky-300" />
+          <div>
+            <p className="text-xs font-medium">Shifa v1.0.0</p>
+            <p className="mt-1 text-[10px] text-slate-400">
+              Secure · Reliable · Smart
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}

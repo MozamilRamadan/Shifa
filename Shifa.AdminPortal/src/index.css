@@ -1,0 +1,44 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-shifa-navy: #17243A;
+  --color-shifa-sidebar: #152238;
+  --color-shifa-green: #145C45;
+  --color-shifa-background: #F4F7FB;
+  --color-shifa-surface: #FFFFFF;
+  --color-shifa-text: #263449;
+  --color-shifa-muted: #8995A7;
+  --color-shifa-border: #E8EDF3;
+
+  --font-sans: "Inter", sans-serif;
+}
+
+:root {
+  font-family: "Inter", sans-serif;
+  color: #263449;
+  background: #F4F7FB;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
