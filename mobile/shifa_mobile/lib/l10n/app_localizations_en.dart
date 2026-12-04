@@ -232,4 +232,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failedToUpdateProfile => 'Failed to update profile';
+
+  @override
+  String get doctorPermissionsTitle => 'Request Patient Access';
+
+  @override
+  String get patientId => 'Patient ID';
+
+  @override
+  String get enterPatientId => 'Enter patient ID';
+
+  @override
+  String get patientIdRequired => 'Patient ID is required';
+
+  @override
+  String get validPatientId => 'Enter a valid Patient ID';
+
+  @override
+  String get reasonOptional => 'Reason (Optional)';
+
+  @override
+  String get sendRequest => 'Send Request';
+
+  @override
+  String get permissionRequestSent => 'Permission request sent successfully';
+
+  @override
+  String failedToSendPermissionRequest(String error) {
+    return 'Failed to send request: $error';
+  }
+
+  @override
+  String get permissionReason => 'Request Reason';
+
+  @override
+  String get noReasonProvided => 'No reason provided';
 }

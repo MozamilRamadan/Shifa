@@ -541,6 +541,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to update profile'**
   String get failedToUpdateProfile;
+
+  /// No description provided for @doctorPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Patient Access'**
+  String get doctorPermissionsTitle;
+
+  /// No description provided for @patientId.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient ID'**
+  String get patientId;
+
+  /// No description provided for @enterPatientId.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter patient ID'**
+  String get enterPatientId;
+
+  /// No description provided for @patientIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient ID is required'**
+  String get patientIdRequired;
+
+  /// No description provided for @validPatientId.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid Patient ID'**
+  String get validPatientId;
+
+  /// No description provided for @reasonOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (Optional)'**
+  String get reasonOptional;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Request'**
+  String get sendRequest;
+
+  /// No description provided for @permissionRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission request sent successfully'**
+  String get permissionRequestSent;
+
+  /// No description provided for @failedToSendPermissionRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send request: {error}'**
+  String failedToSendPermissionRequest(String error);
+
+  /// No description provided for @permissionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Reason'**
+  String get permissionReason;
+
+  /// No description provided for @noReasonProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'No reason provided'**
+  String get noReasonProvided;
 }
 
 class _AppLocalizationsDelegate

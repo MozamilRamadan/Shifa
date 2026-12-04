@@ -75,5 +75,23 @@
   "saveChanges": "حفظ التغييرات",
   "profileUpdated": "تم تحديث الملف الشخصي بنجاح",
   "failedToLoadProfile": "فشل تحميل الملف الشخصي",
-  "failedToUpdateProfile": "فشل تحديث الملف الشخصي"
+  "failedToUpdateProfile": "فشل تحديث الملف الشخصي",
+  "doctorPermissionsTitle": "طلب الوصول إلى بيانات المريض",
+  "patientId": "رقم المريض",
+  "enterPatientId": "أدخل رقم المريض",
+  "patientIdRequired": "رقم المريض مطلوب",
+  "validPatientId": "أدخل رقم مريض صحيح",
+  "reasonOptional": "السبب (اختياري)",
+  "sendRequest": "إرسال الطلب",
+  "permissionRequestSent": "تم إرسال طلب الصلاحية بنجاح",
+  "failedToSendPermissionRequest": "فشل إرسال الطلب: {error}",
+  "@failedToSendPermissionRequest": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+"permissionReason": "سبب طلب الصلاحية",
+"noReasonProvided": "لم يحدد الطبيب سبباً للطلب"
 }

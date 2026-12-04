@@ -2,42 +2,66 @@ import 'package:dio/dio.dart';
 
 class ApiErrorHandler {
   static String getMessage(Object error) {
-    if (error is DioException) {
-      final statusCode = error.response?.statusCode;
-      final data = error.response?.data;
+    if (error is! DioException) {
+      return 'Something went wrong. Please try again.';
+    }
 
-      if (data is Map && data['detail'] != null) {
-        return _friendlyMessage(data['detail'].toString());
+    final data = error.response?.data;
+
+    if (data is Map) {
+      final detail = data['detail'];
+      if (detail is String && detail.isNotEmpty) {
+        return _friendlyMessage(detail);
       }
 
-      if (statusCode == 400) {
-        return 'Invalid request. Please check your information.';
+      final message = data['message'];
+      if (message is String && message.isNotEmpty) {
+        return message;
       }
 
-      if (statusCode == 401) {
-        return 'Your session has expired. Please log in again.';
-      }
-
-      if (statusCode == 403) {
-        return 'You do not have permission to perform this action.';
-      }
-
-      if (statusCode == 404) {
-        return 'The requested information was not found.';
-      }
-
-      if (statusCode != null && statusCode >= 500) {
-        return 'Server error. Please try again later.';
-      }
-
-      if (error.type == DioExceptionType.connectionTimeout ||
-          error.type == DioExceptionType.receiveTimeout ||
-          error.type == DioExceptionType.connectionError) {
-        return 'Unable to connect. Check your internet connection.';
+      final errors = data['errors'];
+      if (errors is Map) {
+        for (final value in errors.values) {
+          if (value is List && value.isNotEmpty) {
+            return value.first.toString();
+          }
+        }
       }
     }
 
-    return 'Something went wrong. Please try again.';
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.connectionError:
+        return 'Unable to connect. Check your internet connection.';
+
+      case DioExceptionType.cancel:
+        return 'The request was cancelled.';
+
+      default:
+        break;
+    }
+
+    switch (error.response?.statusCode) {
+      case 400:
+        return 'Invalid request. Please check your information.';
+      case 401:
+        return 'Your session has expired. Please log in again.';
+      case 403:
+        return 'You do not have permission to perform this action.';
+      case 404:
+        return 'The requested information was not found.';
+      case 409:
+        return 'This request conflicts with existing information.';
+      case 500:
+      case 502:
+      case 503:
+      case 504:
+        return 'Server error. Please try again later.';
+      default:
+        return 'Something went wrong. Please try again.';
+    }
   }
 
   static String _friendlyMessage(String detail) {

@@ -232,4 +232,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get failedToUpdateProfile => 'فشل تحديث الملف الشخصي';
+
+  @override
+  String get doctorPermissionsTitle => 'طلب الوصول إلى بيانات المريض';
+
+  @override
+  String get patientId => 'رقم المريض';
+
+  @override
+  String get enterPatientId => 'أدخل رقم المريض';
+
+  @override
+  String get patientIdRequired => 'رقم المريض مطلوب';
+
+  @override
+  String get validPatientId => 'أدخل رقم مريض صحيح';
+
+  @override
+  String get reasonOptional => 'السبب (اختياري)';
+
+  @override
+  String get sendRequest => 'إرسال الطلب';
+
+  @override
+  String get permissionRequestSent => 'تم إرسال طلب الصلاحية بنجاح';
+
+  @override
+  String failedToSendPermissionRequest(String error) {
+    return 'فشل إرسال الطلب: $error';
+  }
+
+  @override
+  String get permissionReason => 'سبب طلب الصلاحية';
+
+  @override
+  String get noReasonProvided => 'لم يحدد الطبيب سبباً للطلب';
 }

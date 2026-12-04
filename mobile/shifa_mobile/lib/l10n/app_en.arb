@@ -74,7 +74,24 @@
   "saveChanges": "Save Changes",
   "profileUpdated": "Profile updated successfully",
   "failedToLoadProfile": "Failed to load profile",
-  "failedToUpdateProfile": "Failed to update profile"
-
+  "failedToUpdateProfile": "Failed to update profile",
+  "doctorPermissionsTitle": "Request Patient Access",
+  "patientId": "Patient ID",
+  "enterPatientId": "Enter patient ID",
+  "patientIdRequired": "Patient ID is required",
+  "validPatientId": "Enter a valid Patient ID",
+  "reasonOptional": "Reason (Optional)",
+  "sendRequest": "Send Request",
+  "permissionRequestSent": "Permission request sent successfully",
+  "failedToSendPermissionRequest": "Failed to send request: {error}",
+  "@failedToSendPermissionRequest": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionReason": "Request Reason",
+  "noReasonProvided": "No reason provided"
 
 }

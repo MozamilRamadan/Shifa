@@ -62,6 +62,17 @@ class PatientPermissionsScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text('${l10n.doctorId}: ${permission.doctorId}'),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.permissionReason,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          permission.reason?.trim().isNotEmpty == true
+                              ? permission.reason!
+                              : l10n.noReasonProvided,
+                        ),
                         Text(
                           '${l10n.permissionStatus}: '
                           '${switch (permission.status) {
