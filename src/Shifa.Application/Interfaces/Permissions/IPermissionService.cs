@@ -29,4 +29,10 @@ public interface IPermissionService
             int currentUserId,
             int pageNumber,
             int pageSize);
+
+    Task<PagedPermissionsResponse<PermissionRequestResponse>>
+    GetMySentRequestsAsync(
+        int currentUserId,
+        int pageNumber,
+        int pageSize);
 }

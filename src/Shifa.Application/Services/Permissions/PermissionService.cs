@@ -148,6 +148,26 @@ public class PermissionService : IPermissionService
             doctorId.Value, pageNumber, pageSize);
     }
 
+    public async Task<PagedPermissionsResponse<PermissionRequestResponse>>
+    GetMySentRequestsAsync(
+        int currentUserId,
+        int pageNumber,
+        int pageSize)
+    {
+        ValidatePagination(pageNumber, pageSize);
+
+        var doctorId =
+            await _repository.GetDoctorIdByUserIdAsync(currentUserId);
+
+        if (doctorId is null)
+            throw new ForbiddenException("Doctor profile not found.");
+
+        return await _repository.GetDoctorRequestsAsync(
+            doctorId.Value,
+            pageNumber,
+            pageSize);
+    }
+
     private static void ValidatePagination(
         int pageNumber,
         int pageSize)

@@ -5,7 +5,7 @@ namespace Shifa.Application.DTOs.Doctors;
 
 public class DoctorProfileResponse
 {
-    public int Id { get; set; }
+    public int DoctorId { get; set; }
 
     public int UserId { get; set; }
 

@@ -22,7 +22,7 @@ public class PatientRepository : IPatientRepository
             .Where(p => p.Id == patientId)
             .Select(p => new PatientProfileResponse
             {
-                Id = p.Id,
+                PatientId = p.Id,
                 DateOfBirth = p.DateOfBirth,
                 Gender = p.Gender,
                 BloodType = p.BloodType,
@@ -41,7 +41,7 @@ public class PatientRepository : IPatientRepository
             .Where(p => p.UserId == userId)
             .Select(p => new PatientProfileResponse
             {
-                Id = p.Id,
+                PatientId = p.Id,
                 DateOfBirth = p.DateOfBirth,
                 Gender = p.Gender,
                 BloodType = p.BloodType,
@@ -51,6 +51,7 @@ public class PatientRepository : IPatientRepository
             })
             .FirstOrDefaultAsync();
     }
+
 
     public async Task<bool> UpdateAsync(
         int userId,

@@ -34,4 +34,10 @@ public interface IPermissionRepository
             int pageSize);
 
     Task SaveChangesAsync();
+
+    Task<PagedPermissionsResponse<PermissionRequestResponse>>
+    GetDoctorRequestsAsync(
+        int doctorId,
+        int pageNumber,
+        int pageSize);
 }

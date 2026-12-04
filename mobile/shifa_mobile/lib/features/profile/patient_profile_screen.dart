@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../auth/presentation/auth_controller.dart';
 import 'data/profile_providers.dart';
 import '../../../core/errors/api_error_handler.dart';
+
 class PatientProfileScreen extends ConsumerStatefulWidget {
   const PatientProfileScreen({super.key});
 
@@ -18,7 +19,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
-
+  int? _patientId;
   bool _loading = false;
   bool _initialized = false;
 
@@ -35,67 +36,72 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
     super.dispose();
   }
 
- Future<void> _loadProfile() async {
-  setState(() => _loading = true);
+  Future<void> _loadProfile() async {
+    setState(() => _loading = true);
 
-  try {
-    final profile = await ref.read(profileRepositoryProvider).getMyProfile();
+    try {
+      final profile = await ref
+          .read(profileRepositoryProvider)
+          .getMyPatientProfile();
 
-    if (!mounted) return;
+      _patientId = int.tryParse(profile['patientId'].toString());
+      if (!mounted) return;
 
-    _firstNameController.text = profile['firstName']?.toString() ?? '';
-    _lastNameController.text = profile['lastName']?.toString() ?? '';
+      _firstNameController.text = profile['firstName']?.toString() ?? '';
+      _lastNameController.text = profile['lastName']?.toString() ?? '';
 
-    setState(() => _initialized = true);
-  } catch (e, stackTrace) {
-    debugPrint('LOAD PROFILE ERROR: $e');
-    debugPrint('STACK TRACE: $stackTrace');
+      setState(() => _initialized = true);
+    } catch (e, stackTrace) {
+      debugPrint('LOAD PROFILE ERROR: $e');
+      debugPrint('STACK TRACE: $stackTrace');
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(ApiErrorHandler.getMessage(e)),
-        duration: const Duration(seconds: 8),
-      ),
-    );
-  } finally {
-    if (mounted) setState(() => _loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ApiErrorHandler.getMessage(e)),
+          duration: const Duration(seconds: 8),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
-}
 
   Future<void> _saveProfile() async {
-  if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) return;
 
-  setState(() => _loading = true);
+    setState(() => _loading = true);
 
-  try {
-    await ref.read(profileRepositoryProvider).updateMyProfile(
-          firstName: _firstNameController.text.trim(),
-          lastName: _lastNameController.text.trim(),
-        );
+    try {
+      await ref
+          .read(profileRepositoryProvider)
+          .updateMyProfile(
+            firstName: _firstNameController.text.trim(),
+            lastName: _lastNameController.text.trim(),
+          );
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.profileUpdated)),
-    );
-  } catch (e, stackTrace) {
-    debugPrint('UPDATE PROFILE ERROR: $e');
-    debugPrint('STACK TRACE: $stackTrace');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.profileUpdated)),
+      );
+    } catch (e, stackTrace) {
+      debugPrint('UPDATE PROFILE ERROR: $e');
+      debugPrint('STACK TRACE: $stackTrace');
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(ApiErrorHandler.getMessage(e)),
-        duration: const Duration(seconds: 8),
-      ),
-    );
-  } finally {
-    if (mounted) setState(() => _loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ApiErrorHandler.getMessage(e)),
+          duration: const Duration(seconds: 8),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
-}
 
   Future<void> _logout() async {
     try {
@@ -139,6 +145,14 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                       radius: 45,
                       child: Icon(Icons.person, size: 45),
                     ),
+                    if (_patientId != null) ...[
+                      const SizedBox(height: 16),
+                      ListTile(
+                        leading: const Icon(Icons.badge_outlined),
+                        title: const Text('Patient ID'),
+                        subtitle: SelectableText(_patientId.toString()),
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: _firstNameController,

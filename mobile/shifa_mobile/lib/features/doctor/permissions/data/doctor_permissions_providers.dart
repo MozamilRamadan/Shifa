@@ -5,5 +5,5 @@ import 'doctor_permissions_repository.dart';
 
 final doctorPermissionsRepositoryProvider =
     Provider<DoctorPermissionsRepository>((ref) {
-  return DoctorPermissionsRepository(ref.watch(dioProvider));
-});
+      return DoctorPermissionsRepository(ref.watch(dioProvider));
+    });

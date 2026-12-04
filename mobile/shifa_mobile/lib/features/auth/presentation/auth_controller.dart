@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,8 +7,8 @@ import '../data/models/authentication_response.dart';
 
 final authControllerProvider =
     AsyncNotifierProvider<AuthController, AuthenticationResponse?>(
-  AuthController.new,
-);
+      AuthController.new,
+    );
 
 class AuthController extends AsyncNotifier<AuthenticationResponse?> {
   @override
@@ -39,10 +38,7 @@ class AuthController extends AsyncNotifier<AuthenticationResponse?> {
     }
   }
 
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> login({required String email, required String password}) async {
     state = const AsyncLoading();
 
     try {
@@ -50,7 +46,9 @@ class AuthController extends AsyncNotifier<AuthenticationResponse?> {
           .read(authRepositoryProvider)
           .login(email: email, password: password);
 
-      await ref.read(tokenStorageProvider).saveTokens(
+      await ref
+          .read(tokenStorageProvider)
+          .saveTokens(
             accessToken: result.accessToken,
             refreshToken: result.refreshToken,
           );
@@ -72,7 +70,9 @@ class AuthController extends AsyncNotifier<AuthenticationResponse?> {
     state = const AsyncLoading();
 
     try {
-      final result = await ref.read(authRepositoryProvider).register(
+      final result = await ref
+          .read(authRepositoryProvider)
+          .register(
             firstName: firstName,
             lastName: lastName,
             email: email,
@@ -80,7 +80,9 @@ class AuthController extends AsyncNotifier<AuthenticationResponse?> {
             confirmPassword: confirmPassword,
           );
 
-      await ref.read(tokenStorageProvider).saveTokens(
+      await ref
+          .read(tokenStorageProvider)
+          .saveTokens(
             accessToken: result.accessToken,
             refreshToken: result.refreshToken,
           );

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,16 +35,17 @@ class _DoctorPermissionsScreenState
     setState(() => _loading = true);
 
     try {
-      await ref.read(doctorPermissionsRepositoryProvider).createRequest(
+      await ref
+          .read(doctorPermissionsRepositoryProvider)
+          .createRequest(
             patientId: int.parse(_patientIdController.text.trim()),
             reason: _reasonController.text.trim(),
           );
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.permissionRequestSent)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.permissionRequestSent)));
 
       _patientIdController.clear();
       _reasonController.clear();
@@ -57,9 +57,7 @@ class _DoctorPermissionsScreenState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            l10n.failedToSendPermissionRequest(e.toString()),
-          ),
+          content: Text(l10n.failedToSendPermissionRequest(e.toString())),
         ),
       );
     } finally {
@@ -74,9 +72,7 @@ class _DoctorPermissionsScreenState
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.doctorPermissionsTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.doctorPermissionsTitle)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -123,9 +119,7 @@ class _DoctorPermissionsScreenState
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Text(l10n.sendRequest),
               ),

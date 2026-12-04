@@ -93,4 +93,18 @@ public class PermissionsController : ControllerBase
 
         return currentUserId;
     }
+
+    [HttpGet("my-sent-requests")]
+    [Authorize(Roles = "Doctor")]
+    public async Task<IActionResult> GetMySentRequests(
+    int pageNumber = 1,
+    int pageSize = 10)
+    {
+        var result = await _permissionService.GetMySentRequestsAsync(
+            GetCurrentUserId(),
+            pageNumber,
+            pageSize);
+
+        return Ok(result);
+    }
 }

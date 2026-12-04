@@ -34,4 +34,14 @@ class ProfileRepository {
       },
     );
   }
+
+  Future<Map<String, dynamic>> getMyPatientProfile() async {
+    final response = await _dio.get('Patients/me');
+    return Map<String, dynamic>.from(response.data);
+  }
+
+  Future<Map<String, dynamic>> getMyDoctorProfile() async {
+    final response = await _dio.get('Doctors/me');
+    return Map<String, dynamic>.from(response.data);
+  }
 }

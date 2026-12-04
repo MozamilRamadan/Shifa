@@ -5,16 +5,12 @@ class DoctorPermissionsRepository {
 
   DoctorPermissionsRepository(this._dio);
 
-  Future<void> createRequest({
-    required int patientId,
-    String? reason,
-  }) async {
+  Future<void> createRequest({required int patientId, String? reason}) async {
     await _dio.post(
       'Permissions',
       queryParameters: {
         'patientId': patientId,
-        if (reason != null && reason.trim().isNotEmpty)
-          'reason': reason.trim(),
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
       },
     );
   }

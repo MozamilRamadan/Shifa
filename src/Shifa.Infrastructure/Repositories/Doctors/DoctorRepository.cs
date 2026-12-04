@@ -23,7 +23,7 @@ public class DoctorRepository : IDoctorRepository
             .Where(d => d.UserId == userId)
             .Select(d => new DoctorProfileResponse
             {
-                Id = d.Id,
+                DoctorId = d.Id,
                 UserId = d.UserId,
                 Specialization = d.Specialization,
                 LicenseNumber = d.LicenseNumber,

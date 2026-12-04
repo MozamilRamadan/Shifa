@@ -101,6 +101,45 @@ public class PermissionRepository : IPermissionRepository
         };
     }
 
+    public async Task<PagedPermissionsResponse<PermissionRequestResponse>>
+    GetDoctorRequestsAsync(
+        int doctorId,
+        int pageNumber,
+        int pageSize)
+    {
+        var query = _context.PermissionRequests
+            .AsNoTracking()
+            .Where(p => p.DoctorId == doctorId);
+
+        var totalCount = await query.CountAsync();
+
+        var requests = await query
+            .OrderByDescending(p => p.CreatedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new PermissionRequestResponse
+            {
+                Id = p.Id,
+                DoctorId = p.DoctorId,
+                PatientId = p.PatientId,
+                Reason = p.Reason,
+                Status = p.Status.ToString(),
+                CreatedAt = p.CreatedAt,
+                ExpiresAt = p.ExpiresAt
+            })
+            .ToListAsync();
+
+        return new PagedPermissionsResponse<PermissionRequestResponse>
+        {
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(
+                totalCount / (double)pageSize),
+            Data = requests
+        };
+    }
+
     public async Task<PagedPermissionsResponse<ApprovedPatientResponse>>
         GetApprovedPatientsAsync(
             int doctorId,
