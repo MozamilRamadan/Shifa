@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+import '../../../core/errors/api_error_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -42,23 +42,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         );
   }
 
-  String _getErrorMessage(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-
-      if (data is Map<String, dynamic> && data['message'] is String) {
-        return data['message'] as String;
-      }
-
-      if (error.response?.statusCode == 401) {
-        return 'Invalid email or password.';
-      }
-
-      return error.message ?? 'Connection error.';
-    }
-
-    return error.toString();
-  }
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -82,10 +66,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         },
         loading: () {},
         error: (error, stackTrace) {
+          debugPrint('LOGIN ERROR: $error');
+          debugPrint('LOGIN STACK TRACE: $stackTrace');
+
+          if (!mounted) return;
+
+          ScaffoldMessenger.of(context).clearSnackBars();
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(_getErrorMessage(error)),
+              content: Text(ApiErrorHandler.getMessage(error)),
               backgroundColor: Colors.red,
+              duration: const Duration(seconds: 8),
             ),
           );
         },

@@ -15,9 +15,7 @@ class PagedDoctorAppointmentsResponse {
     required this.data,
   });
 
-  factory PagedDoctorAppointmentsResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PagedDoctorAppointmentsResponse.fromJson(Map<String, dynamic> json) {
     return PagedDoctorAppointmentsResponse(
       pageNumber: json['pageNumber'] as int,
       pageSize: json['pageSize'] as int,

@@ -205,4 +205,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yesNoShow => 'Yes, mark as no show';
+
+  @override
+  String get profile => 'My Profile';
+
+  @override
+  String get firstName => 'First Name';
+
+  @override
+  String get lastName => 'Last Name';
+
+  @override
+  String get firstNameRequired => 'First name is required';
+
+  @override
+  String get lastNameRequired => 'Last name is required';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get profileUpdated => 'Profile updated successfully';
+
+  @override
+  String get failedToLoadProfile => 'Failed to load profile';
+
+  @override
+  String get failedToUpdateProfile => 'Failed to update profile';
 }

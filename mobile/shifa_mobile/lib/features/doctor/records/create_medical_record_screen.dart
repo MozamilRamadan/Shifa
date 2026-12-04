@@ -8,10 +8,7 @@ import 'data/models/create_medical_record_request.dart';
 class CreateMedicalRecordScreen extends ConsumerStatefulWidget {
   final int patientId;
 
-  const CreateMedicalRecordScreen({
-    super.key,
-    required this.patientId,
-  });
+  const CreateMedicalRecordScreen({super.key, required this.patientId});
 
   @override
   ConsumerState<CreateMedicalRecordScreen> createState() =>
@@ -64,17 +61,16 @@ class _CreateMedicalRecordScreenState
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.recordCreatedSuccessfully)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.recordCreatedSuccessfully)));
 
       Navigator.pop(context, true);
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.failedToCreateRecord)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.failedToCreateRecord)));
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -87,9 +83,7 @@ class _CreateMedicalRecordScreenState
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.createMedicalRecord),
-      ),
+      appBar: AppBar(title: Text(l10n.createMedicalRecord)),
       body: Form(
         key: _formKey,
         child: ListView(

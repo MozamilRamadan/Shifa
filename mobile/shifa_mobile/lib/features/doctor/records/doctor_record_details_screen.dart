@@ -7,26 +7,17 @@ import 'data/doctor_records_providers.dart';
 class DoctorRecordDetailsScreen extends ConsumerWidget {
   final int recordId;
 
-  const DoctorRecordDetailsScreen({
-    super.key,
-    required this.recordId,
-  });
+  const DoctorRecordDetailsScreen({super.key, required this.recordId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final recordAsync = ref.watch(
-      doctorRecordDetailsProvider(recordId),
-    );
+    final recordAsync = ref.watch(doctorRecordDetailsProvider(recordId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.medicalRecords),
-      ),
+      appBar: AppBar(title: Text(l10n.medicalRecords)),
       body: recordAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -34,9 +25,7 @@ class DoctorRecordDetailsScreen extends ConsumerWidget {
               Text(l10n.failedToLoadRecords),
               ElevatedButton(
                 onPressed: () {
-                  ref.invalidate(
-                    doctorRecordDetailsProvider(recordId),
-                  );
+                  ref.invalidate(doctorRecordDetailsProvider(recordId));
                 },
                 child: Text(l10n.retry),
               ),
@@ -51,32 +40,16 @@ class DoctorRecordDetailsScreen extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
-            _DetailRow(
-              label: l10n.diagnosis,
-              value: record.diagnosis,
-            ),
+            _DetailRow(label: l10n.diagnosis, value: record.diagnosis),
             if (record.description != null)
-              _DetailRow(
-                label: l10n.description,
-                value: record.description!,
-              ),
+              _DetailRow(label: l10n.description, value: record.description!),
             if (record.treatment != null)
-              _DetailRow(
-                label: l10n.treatment,
-                value: record.treatment!,
-              ),
+              _DetailRow(label: l10n.treatment, value: record.treatment!),
             if (record.prescription != null)
-              _DetailRow(
-                label: l10n.prescription,
-                value: record.prescription!,
-              ),
+              _DetailRow(label: l10n.prescription, value: record.prescription!),
             _DetailRow(
               label: l10n.recordDate,
-              value: record.recordDate
-                  .toLocal()
-                  .toString()
-                  .split(' ')
-                  .first,
+              value: record.recordDate.toLocal().toString().split(' ').first,
             ),
             const SizedBox(height: 16),
             if (record.files.isNotEmpty) ...[
@@ -103,10 +76,7 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _DetailRow({
-    required this.label,
-    required this.value,
-  });
+  const _DetailRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -115,10 +85,7 @@ class _DetailRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
+          Text(label, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
           Text(value),
         ],

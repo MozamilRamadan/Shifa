@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shifa_mobile/features/profile/presentation/change_password_screen';
 
 import '../../features/doctor/records/doctor_record_details_screen.dart';
 import '../../features/patient/dashboard/patient_shell_screen.dart';
@@ -17,6 +18,7 @@ import '../../features/doctor/patients/doctor_patients_screen.dart';
 import '../../features/doctor/records/doctor_records_screen.dart';
 import '../../features/doctor/appointments/doctor_appointments_screen.dart';
 import '../../features/doctor/permissions/doctor_permissions_screen.dart';
+import '../../features/profile/doctor_profile_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -127,6 +129,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/doctor-record-details',
         builder: (context, state) =>
             DoctorRecordDetailsScreen(recordId: state.extra as int),
+      ),
+      GoRoute(
+        path: '/change-password',
+        builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: '/doctor-profile',
+        name: 'doctor-profile',
+        builder: (context, state) => const DoctorProfileScreen(),
       ),
     ],
   );

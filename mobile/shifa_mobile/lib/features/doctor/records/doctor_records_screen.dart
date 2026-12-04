@@ -8,18 +8,14 @@ import 'data/doctor_records_providers.dart';
 class DoctorRecordsScreen extends ConsumerStatefulWidget {
   final int patientId;
 
-  const DoctorRecordsScreen({
-    super.key,
-    required this.patientId,
-  });
+  const DoctorRecordsScreen({super.key, required this.patientId});
 
   @override
   ConsumerState<DoctorRecordsScreen> createState() =>
       _DoctorRecordsScreenState();
 }
 
-class _DoctorRecordsScreenState
-    extends ConsumerState<DoctorRecordsScreen> {
+class _DoctorRecordsScreenState extends ConsumerState<DoctorRecordsScreen> {
   int _pageNumber = 1;
   final int _pageSize = 10;
 
@@ -56,9 +52,7 @@ class _DoctorRecordsScreenState
         ],
       ),
       body: recordsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -86,9 +80,7 @@ class _DoctorRecordsScreenState
                         children: [
                           SizedBox(
                             height: 300,
-                            child: Center(
-                              child: Text(l10n.noMedicalRecords),
-                            ),
+                            child: Center(child: Text(l10n.noMedicalRecords)),
                           ),
                         ],
                       )
@@ -112,8 +104,7 @@ class _DoctorRecordsScreenState
                               },
                               title: Text(record.title),
                               subtitle: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     '${l10n.diagnosis}: ${record.diagnosis}',
@@ -125,9 +116,7 @@ class _DoctorRecordsScreenState
                                 ],
                               ),
                               isThreeLine: true,
-                              trailing: const Icon(
-                                Icons.chevron_right,
-                              ),
+                              trailing: const Icon(Icons.chevron_right),
                             ),
                           );
                         },
@@ -146,9 +135,7 @@ class _DoctorRecordsScreenState
                           : null,
                       child: Text(l10n.previous),
                     ),
-                    Text(
-                      '$_pageNumber / ${response.totalPages}',
-                    ),
+                    Text('$_pageNumber / ${response.totalPages}'),
                     TextButton(
                       onPressed: _pageNumber < response.totalPages
                           ? () => setState(() => _pageNumber++)

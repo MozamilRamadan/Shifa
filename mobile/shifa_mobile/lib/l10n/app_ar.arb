@@ -66,5 +66,14 @@
   "noShowTitle": "تسجيل عدم الحضور؟",
   "noShowMessage": "هل أنت متأكد أن المريض لم يحضر؟",
   "yesComplete": "نعم، أنهِ الموعد",
-  "yesNoShow": "نعم، سجّل عدم الحضور"
+  "yesNoShow": "نعم، سجّل عدم الحضور",
+  "profile": "ملفي الشخصي",
+  "firstName": "الاسم الأول",
+  "lastName": "اسم العائلة",
+  "firstNameRequired": "الاسم الأول مطلوب",
+  "lastNameRequired": "اسم العائلة مطلوب",
+  "saveChanges": "حفظ التغييرات",
+  "profileUpdated": "تم تحديث الملف الشخصي بنجاح",
+  "failedToLoadProfile": "فشل تحميل الملف الشخصي",
+  "failedToUpdateProfile": "فشل تحديث الملف الشخصي"
 }

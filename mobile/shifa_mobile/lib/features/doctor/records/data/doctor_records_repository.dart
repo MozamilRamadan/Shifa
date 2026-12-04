@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../patient/records/data/models/medical_record_response.dart';
 import 'models/create_medical_record_request.dart';
+
 class DoctorRecordsRepository {
   final Dio _dio;
 
@@ -30,14 +31,9 @@ class DoctorRecordsRepository {
     );
   }
 
-  Future<int> createMedicalRecord(
-  CreateMedicalRecordRequest request,
-) async {
-  final response = await _dio.post(
-    'MedicalRecords',
-    data: request.toJson(),
-  );
+  Future<int> createMedicalRecord(CreateMedicalRecordRequest request) async {
+    final response = await _dio.post('MedicalRecords', data: request.toJson());
 
-  return response.data['id'] as int;
-}
+    return response.data['id'] as int;
+  }
 }

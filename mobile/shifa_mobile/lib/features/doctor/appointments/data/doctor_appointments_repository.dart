@@ -13,27 +13,22 @@ class DoctorAppointmentsRepository {
   }) async {
     final response = await _dio.get(
       'Appointments/my-doctor-appointments',
-      queryParameters: {
-        'pageNumber': pageNumber,
-        'pageSize': pageSize,
-      },
+      queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
     );
 
     return PagedDoctorAppointmentsResponse.fromJson(
       Map<String, dynamic>.from(response.data),
     );
   }
+
   Future<void> updateAppointmentStatus({
-  required int appointmentId,
-  required String status,
-  String? notes,
-}) async {
-  await _dio.put(
-    'Appointments/$appointmentId/status',
-    data: {
-      'status': status,
-      if (notes != null) 'notes': notes,
-    },
-  );
-}
+    required int appointmentId,
+    required String status,
+    String? notes,
+  }) async {
+    await _dio.put(
+      'Appointments/$appointmentId/status',
+      data: {'status': status, if (notes != null) 'notes': notes},
+    );
+  }
 }

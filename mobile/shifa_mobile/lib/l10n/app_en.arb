@@ -65,7 +65,16 @@
   "noShowTitle": "Mark as No Show?",
   "noShowMessage": "Are you sure the patient did not attend?",
   "yesComplete": "Yes, complete",
-  "yesNoShow": "Yes, mark as no show"
+  "yesNoShow": "Yes, mark as no show",
+  "profile": "My Profile",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  "firstNameRequired": "First name is required",
+  "lastNameRequired": "Last name is required",
+  "saveChanges": "Save Changes",
+  "profileUpdated": "Profile updated successfully",
+  "failedToLoadProfile": "Failed to load profile",
+  "failedToUpdateProfile": "Failed to update profile"
 
 
 }

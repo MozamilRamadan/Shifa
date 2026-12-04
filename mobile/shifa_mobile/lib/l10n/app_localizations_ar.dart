@@ -205,4 +205,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yesNoShow => 'نعم، سجّل عدم الحضور';
+
+  @override
+  String get profile => 'ملفي الشخصي';
+
+  @override
+  String get firstName => 'الاسم الأول';
+
+  @override
+  String get lastName => 'اسم العائلة';
+
+  @override
+  String get firstNameRequired => 'الاسم الأول مطلوب';
+
+  @override
+  String get lastNameRequired => 'اسم العائلة مطلوب';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي بنجاح';
+
+  @override
+  String get failedToLoadProfile => 'فشل تحميل الملف الشخصي';
+
+  @override
+  String get failedToUpdateProfile => 'فشل تحديث الملف الشخصي';
 }

@@ -19,9 +19,7 @@ class DoctorAppointmentResponse {
     required this.status,
   });
 
-  factory DoctorAppointmentResponse.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory DoctorAppointmentResponse.fromJson(Map<String, dynamic> json) {
     return DoctorAppointmentResponse(
       id: json['id'] as int,
       patientId: json['patientId'] as int,

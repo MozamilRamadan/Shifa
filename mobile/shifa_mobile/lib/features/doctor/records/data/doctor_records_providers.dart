@@ -4,6 +4,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../patient/records/data/models/medical_record_response.dart';
 import 'doctor_records_repository.dart';
 import 'models/create_medical_record_request.dart';
+
 final doctorRecordsRepositoryProvider = Provider<DoctorRecordsRepository>((
   ref,
 ) {
@@ -30,11 +31,11 @@ final doctorRecordDetailsProvider =
           .watch(doctorRecordsRepositoryProvider)
           .getRecordDetails(recordId);
     });
-    final createMedicalRecordProvider =
+final createMedicalRecordProvider =
     Provider<Future<int> Function(CreateMedicalRecordRequest)>((ref) {
-  return (request) {
-    return ref
-        .read(doctorRecordsRepositoryProvider)
-        .createMedicalRecord(request);
-  };
-});
+      return (request) {
+        return ref
+            .read(doctorRecordsRepositoryProvider)
+            .createMedicalRecord(request);
+      };
+    });

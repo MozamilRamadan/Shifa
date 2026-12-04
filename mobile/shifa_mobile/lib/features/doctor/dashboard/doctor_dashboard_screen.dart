@@ -53,6 +53,12 @@ class DoctorDashboardScreen extends ConsumerWidget {
               description: 'Review patient access requests',
               route: '/doctor-permissions',
             ),
+            _DoctorFeatureCard(
+              icon: Icons.person_outline,
+              title: 'My Profile',
+              description: 'View your professional profile',
+              route: '/doctor-profile',
+            ),
           ],
         ),
       ),
