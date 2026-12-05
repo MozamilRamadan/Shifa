@@ -26,10 +26,10 @@ function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/users" element={<UsersManagement />} />
+        <Route path="/doctors" element={<DoctorsManagement />} /> 
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
-      <Route path="/doctors" element={<DoctorsManagement />} />
     </Routes>
   );
 }

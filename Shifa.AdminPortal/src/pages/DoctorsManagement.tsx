@@ -64,6 +64,24 @@ export default function DoctorsManagement() {
   const [error, setError] = useState("");
   const [processingId, setProcessingId] = useState<number | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [selectedDoctor, setSelectedDoctor] =
+  useState<AdminDoctor | null>(null);
+
+  useEffect(() => {
+  if (!selectedDoctor) return;
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      setSelectedDoctor(null);
+    }
+  };
+
+  window.addEventListener("keydown", handleKeyDown);
+
+  return () => {
+    window.removeEventListener("keydown", handleKeyDown);
+  };
+}, [selectedDoctor]);
 
   useEffect(() => {
     let mounted = true;
@@ -266,6 +284,12 @@ export default function DoctorsManagement() {
                 <th className="px-5 py-4 font-semibold">Joined Date</th>
                 <th className="px-5 py-4 font-semibold">Status</th>
                 <th className="px-5 py-4 text-right font-semibold">
+                <button
+                    onClick={() => setSelectedDoctor(doctor)}
+                    className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-[#101B38] transition hover:bg-slate-200"
+                    >
+                    View Details
+                    </button>
                   Actions
                 </th>
               </tr>
@@ -297,12 +321,17 @@ export default function DoctorsManagement() {
                     className="transition hover:bg-slate-50/70"
                   >
                     <td className="px-5 py-4">
-                      <p className="font-semibold text-[#101B38]">
-                        {doctor.firstName} {doctor.lastName}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {doctor.email}
-                      </p>
+                        <button
+                            onClick={() => setSelectedDoctor(doctor)}
+                            className="text-left"
+                        >
+                            <p className="font-semibold text-[#101B38] transition hover:text-[#287C83]">
+                            {doctor.firstName} {doctor.lastName}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                            {doctor.email}
+                            </p>
+                        </button>
                     </td>
 
                     <td className="px-5 py-4 text-slate-600">
@@ -399,6 +428,98 @@ export default function DoctorsManagement() {
           </div>
         </div>
       </div>
+      {selectedDoctor && (
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B38]/50 p-4"
+            onClick={() => setSelectedDoctor(null)}>
+            <div
+            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+            >
+            <div className="flex items-start justify-between">
+                <div>
+                <h2 className="text-xl font-bold text-[#101B38]">
+                    Doctor Details
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                    Registered doctor information
+                </p>
+                </div>
+
+                <button
+                onClick={() => setSelectedDoctor(null)}
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close details"
+                >
+                <X size={20} />
+                </button>
+            </div>
+
+            <div className="mt-6 space-y-4">
+                <div>
+                <p className="text-xs text-slate-500">Full Name</p>
+                <p className="mt-1 font-semibold text-[#101B38]">
+                    {selectedDoctor.firstName} {selectedDoctor.lastName}
+                </p>
+                </div>
+
+                <div>
+                <p className="text-xs text-slate-500">Email</p>
+                <p className="mt-1 font-medium text-slate-700">
+                    {selectedDoctor.email}
+                </p>
+                </div>
+
+                <div>
+                <p className="text-xs text-slate-500">Specialization</p>
+                <p className="mt-1 font-medium text-slate-700">
+                    {selectedDoctor.specialization}
+                </p>
+                </div>
+
+                <div>
+                <p className="text-xs text-slate-500">License Number</p>
+                <p className="mt-1 font-medium text-slate-700">
+                    {selectedDoctor.licenseNumber}
+                </p>
+                </div>
+
+                <div>
+                <p className="text-xs text-slate-500">Doctor ID / User ID</p>
+                <p className="mt-1 font-medium text-slate-700">
+                    {selectedDoctor.doctorId} / {selectedDoctor.userId}
+                </p>
+                </div>
+
+                <div>
+                <p className="text-xs text-slate-500">Registration Date</p>
+                <p className="mt-1 font-medium text-slate-700">
+                    {formatDate(selectedDoctor.createdAt)}
+                </p>
+                </div>
+
+                <div>
+                <p className="text-xs text-slate-500">Application Status</p>
+                <span
+                    className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(
+                    selectedDoctor.applicationStatus,
+                    )}`}
+                >
+                    {getStatusLabel(selectedDoctor.applicationStatus)}
+                </span>
+                </div>
+            </div>
+
+            <button
+                onClick={() => setSelectedDoctor(null)}
+                className="mt-6 w-full rounded-lg bg-[#101B38] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1B2B50]"
+            >
+                Close
+            </button>
+            </div>
+        </div>
+        )}
     </div>
+    
   );
 }
