@@ -284,12 +284,6 @@ export default function DoctorsManagement() {
                 <th className="px-5 py-4 font-semibold">Joined Date</th>
                 <th className="px-5 py-4 font-semibold">Status</th>
                 <th className="px-5 py-4 text-right font-semibold">
-                <button
-                    onClick={() => setSelectedDoctor(doctor)}
-                    className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-[#101B38] transition hover:bg-slate-200"
-                    >
-                    View Details
-                    </button>
                   Actions
                 </th>
               </tr>
@@ -357,41 +351,44 @@ export default function DoctorsManagement() {
                     </td>
 
                     <td className="px-5 py-4">
-                      {doctor.applicationStatus === 1 ? (
-                        <div className="flex justify-end gap-2">
-                          <button
+                    <div className="flex items-center justify-end gap-2">
+                        <button
+                        onClick={() => setSelectedDoctor(doctor)}
+                        className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-[#101B38] transition hover:bg-slate-200"
+                        >
+                        View Details
+                        </button>
+
+                        {doctor.applicationStatus === 1 ? (
+                        <>
+                            <button
                             onClick={() =>
-                              void handleApplicationAction(
-                                doctor.doctorId,
-                                2,
-                              )
+                                void handleApplicationAction(doctor.doctorId, 2)
                             }
                             disabled={processingId !== null}
                             title="Approve application"
                             className="rounded-lg bg-emerald-50 p-2 text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
-                          >
+                            >
                             <Check size={17} />
-                          </button>
+                            </button>
 
-                          <button
+                            <button
                             onClick={() =>
-                              void handleApplicationAction(
-                                doctor.doctorId,
-                                3,
-                              )
+                                void handleApplicationAction(doctor.doctorId, 3)
                             }
                             disabled={processingId !== null}
                             title="Reject application"
                             className="rounded-lg bg-red-50 p-2 text-red-700 transition hover:bg-red-100 disabled:opacity-50"
-                          >
+                            >
                             <X size={17} />
-                          </button>
-                        </div>
-                      ) : (
-                        <p className="text-right text-xs text-slate-400">
-                          No actions
-                        </p>
-                      )}
+                            </button>
+                        </>
+                        ) : (
+                        <span className="text-xs text-slate-400">
+                            No actions
+                        </span>
+                        )}
+                    </div>
                     </td>
                   </tr>
                 ))
