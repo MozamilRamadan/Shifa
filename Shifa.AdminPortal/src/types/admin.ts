@@ -9,3 +9,38 @@ export interface AdminDashboard {
   pendingAppointments: number;
   totalMedicalRecords: number;
 }
+
+
+export interface AuditLog {
+  id: number;
+  userId: number | null;
+  action: string;
+  entityName: string;
+  entityId: string | null;
+  details: string | null;
+  ipAddress: string | null;
+  timestamp: string;
+}
+
+export interface PagedAdminResponse<T> {
+  items: T[];
+  pageNumber: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
+
+
+export interface AdminDoctor {
+  doctorId: number;
+  userId: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  specialization: string;
+  licenseNumber: string;
+  applicationStatus: number;
+  createdAt: string;
+}
