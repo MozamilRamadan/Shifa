@@ -13,6 +13,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { NavLink } from "react-router-dom";
 
 type SidebarProps = {
   isOpen: boolean;
@@ -20,8 +21,8 @@ type SidebarProps = {
 };
 
 const navigation = [
-  { label: "Dashboard", icon: Home, active: true },
-  { label: "Users Management", icon: Users },
+  { label: "Dashboard", icon: Home, path: "/" },
+  { label: "Users Management", icon: Users, path: "/users" },
   { label: "Doctors", icon: Stethoscope },
   { label: "Patients", icon: UserRound },
   { label: "Permissions", icon: ShieldCheck },
@@ -57,23 +58,47 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto pt-8">
-        {navigation.map(({ label, icon: Icon, active }) => (
-          <button
-            key={label}
-            onClick={onClose}
-            className={`relative flex h-[57px] w-full items-center gap-5 px-8 text-left text-sm transition-colors ${
-              active
+        {navigation.map(({ label, icon: Icon, path }) => {
+          const className = ({ isActive }: { isActive: boolean }) =>
+            `relative flex h-[57px] w-full items-center gap-5 px-8 text-left text-sm transition-colors ${
+              isActive
                 ? "bg-[#173C68] text-white"
                 : "text-slate-300 hover:bg-white/5 hover:text-white"
-            }`}
-          >
-            {active && (
-              <span className="absolute inset-y-0 left-0 w-[4px] rounded-r bg-cyan-400" />
-            )}
-            <Icon size={22} strokeWidth={2} />
-            <span>{label}</span>
-          </button>
-        ))}
+            }`;
+
+          if (path) {
+            return (
+              <NavLink
+                key={label}
+                to={path}
+                end={path === "/"}
+                onClick={onClose}
+                className={className}
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span className="absolute inset-y-0 left-0 w-[4px] rounded-r bg-cyan-400" />
+                    )}
+                    <Icon size={22} strokeWidth={2} />
+                    <span>{label}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          }
+
+          return (
+            <button
+              key={label}
+              onClick={onClose}
+              className={className({ isActive: false })}
+            >
+              <Icon size={22} strokeWidth={2} />
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </nav>
 
       <div className="mx-6 border-t border-white/15 py-5">

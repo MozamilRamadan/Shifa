@@ -19,12 +19,12 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const { logout } = useAuth();
-  const navigate = useNavigate();
+const navigate = useNavigate();
 
-  const handleLogout = async () => {
-    await logout();
-    navigate("/login", { replace: true });
-  };
+const handleLogout = async () => {
+  await logout();
+  navigate("/login", { replace: true });
+};
 
   return (
     <header className="sticky top-0 z-30 flex h-[85px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-8">
@@ -90,10 +90,10 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
           {isProfileOpen && (
             <div className="absolute right-0 top-full z-50 mt-3 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
               <button
-                onClick={handleLogout}
-                className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                onClick={() => void handleLogout()}
+                className="flex h-12 items-center gap-5 px-3 text-sm text-slate-300 transition-colors hover:text-white"
               >
-                <LogOut size={17} />
+                <LogOut size={22} />
                 Logout
               </button>
             </div>
