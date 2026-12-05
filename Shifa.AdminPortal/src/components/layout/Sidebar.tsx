@@ -11,7 +11,13 @@ import {
   Stethoscope,
   UserRound,
   Users,
+  X,
 } from "lucide-react";
+
+type SidebarProps = {
+  isOpen: boolean;
+  onClose: () => void;
+};
 
 const navigation = [
   { label: "Dashboard", icon: Home, active: true },
@@ -25,21 +31,36 @@ const navigation = [
   { label: "Settings", icon: Settings },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 flex w-[258px] flex-col bg-[#10213B] text-white">
-      <div className="flex h-[105px] items-center gap-3 border-b border-white/10 px-8">
-        <HeartPulse size={43} className="text-sky-400" />
-        <div>
-          <h1 className="text-[27px] font-bold tracking-tight">Shifa</h1>
-          <p className="text-[11px] text-slate-300">Smart Healthcare</p>
+    <aside
+      className={`fixed inset-y-0 left-0 z-50 flex w-[258px] flex-col bg-[#10213B] text-white transition-transform duration-300 xl:translate-x-0 ${
+        isOpen ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
+      <div className="flex h-[105px] items-center justify-between border-b border-white/10 px-8">
+        <div className="flex items-center gap-3">
+          <HeartPulse size={43} className="text-sky-400" />
+          <div>
+            <h1 className="text-[27px] font-bold tracking-tight">Shifa</h1>
+            <p className="text-[11px] text-slate-300">Smart Healthcare</p>
+          </div>
         </div>
+
+        <button
+          onClick={onClose}
+          aria-label="Close sidebar"
+          className="text-slate-300 hover:text-white xl:hidden"
+        >
+          <X size={22} />
+        </button>
       </div>
 
-      <nav className="flex-1 space-y-1 pt-8">
+      <nav className="flex-1 space-y-1 overflow-y-auto pt-8">
         {navigation.map(({ label, icon: Icon, active }) => (
           <button
             key={label}
+            onClick={onClose}
             className={`relative flex h-[57px] w-full items-center gap-5 px-8 text-left text-sm transition-colors ${
               active
                 ? "bg-[#173C68] text-white"
@@ -56,7 +77,10 @@ export default function Sidebar() {
       </nav>
 
       <div className="mx-6 border-t border-white/15 py-5">
-        <button className="flex h-12 items-center gap-5 px-3 text-sm text-slate-300 hover:text-white">
+        <button
+          onClick={onClose}
+          className="flex h-12 items-center gap-5 px-3 text-sm text-slate-300 hover:text-white"
+        >
           <LogOut size={22} />
           Logout
         </button>

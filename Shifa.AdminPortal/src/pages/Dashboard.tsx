@@ -1,4 +1,6 @@
 
+import { useState } from "react";
+
 import Sidebar from "../components/layout/Sidebar";
 import Topbar from "../components/layout/Topbar";
 import WelcomeBanner from "../components/dashboard/WelcomeBanner";
@@ -9,37 +11,48 @@ import RecentActivities from "../components/dashboard/RecentActivities";
 import PendingRequests from "../components/dashboard/PendingRequests";
 
 export default function Dashboard() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const closeSidebar = () => setSidebarOpen(false);
+
   return (
     <div className="min-h-screen bg-[#F2F5FA]">
-      <Sidebar />
+      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
 
-      <div className="ml-[258px] min-h-screen">
-        <Topbar />
+      {sidebarOpen && (
+        <button
+          onClick={closeSidebar}
+          aria-label="Close navigation overlay"
+          className="fixed inset-0 z-40 bg-slate-950/50 xl:hidden"
+        />
+      )}
 
-        <main className="space-y-6 p-8">
+      <div className="min-h-screen xl:ml-[258px]">
+        <Topbar onMenuClick={() => setSidebarOpen((previous) => !previous)} />
+
+        <main className="space-y-6 p-4 sm:p-6 xl:p-8">
           <WelcomeBanner />
 
           <StatsCards />
 
-            <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
-            <div className="xl:col-span-3">
-                <SystemOverview />
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+            <div className="min-w-0 xl:col-span-3">
+              <SystemOverview />
             </div>
 
-            <div className="xl:col-span-2">
-                <RoleDistribution />
+            <div className="min-w-0 xl:col-span-2">
+              <RoleDistribution />
             </div>
-            </div>
+          </div>
 
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
-            <div className="xl:col-span-2">
-                <RecentActivities />
+            <div className="min-w-0 xl:col-span-2">
+              <RecentActivities />
             </div>
 
             <div className="min-w-0 xl:col-span-3">
-                <PendingRequests />
+              <PendingRequests />
             </div>
-            </div>
+          </div>
         </main>
       </div>
     </div>
