@@ -1,27 +1,12 @@
 
 import {
-  createContext,
   useState,
   type ReactNode,
 } from "react";
 
 import { authService } from "../services/authService";
-import type {
-  AuthenticationResponse,
-  LoginRequest,
-} from "../types/auth";
-
-type AuthContextType = {
-  user: AuthenticationResponse | null;
-  isAuthenticated: boolean;
-  isAdmin: boolean;
-  login: (credentials: LoginRequest) => Promise<void>;
-  logout: () => Promise<void>;
-};
-
-export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
-);
+import type { AuthenticationResponse, LoginRequest } from "../types/auth";
+import { AuthContext } from "./authContextDefinition";
 
 const STORAGE_KEY = "shifa.auth";
 
