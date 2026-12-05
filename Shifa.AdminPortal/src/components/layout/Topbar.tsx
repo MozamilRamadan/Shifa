@@ -1,11 +1,31 @@
 
-import { Bell, ChevronDown, Menu, Search } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Bell,
+  ChevronDown,
+  LogOut,
+  Menu,
+  Search,
+} from "lucide-react";
+
+import { useAuth } from "../../contexts/useAuth";
 
 type TopbarProps = {
   onMenuClick: () => void;
 };
 
 export default function Topbar({ onMenuClick }: TopbarProps) {
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <header className="sticky top-0 z-30 flex h-[85px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-8">
       <div className="flex min-w-0 items-center gap-3 sm:gap-6">
@@ -41,20 +61,44 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
           </span>
         </button>
 
-        <button className="flex items-center gap-2 sm:gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DCE9E5] font-bold text-[#145C45] sm:h-12 sm:w-12">
-            A
-          </div>
+        <div className="relative">
+          <button
+            onClick={() => setIsProfileOpen((current) => !current)}
+            aria-label="Admin profile menu"
+            aria-expanded={isProfileOpen}
+            className="flex items-center gap-2 sm:gap-3"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DCE9E5] font-bold text-[#145C45] sm:h-12 sm:w-12">
+              A
+            </div>
 
-          <div className="hidden text-left sm:block">
-            <p className="text-sm font-semibold text-slate-800">Admin</p>
-            <p className="text-[11px] text-slate-500">
-              System Administrator
-            </p>
-          </div>
+            <div className="hidden text-left sm:block">
+              <p className="text-sm font-semibold text-slate-800">Admin</p>
+              <p className="text-[11px] text-slate-500">
+                System Administrator
+              </p>
+            </div>
 
-          <ChevronDown size={17} className="hidden text-slate-500 sm:block" />
-        </button>
+            <ChevronDown
+              size={17}
+              className={`hidden text-slate-500 transition-transform sm:block ${
+                isProfileOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {isProfileOpen && (
+            <div className="absolute right-0 top-full z-50 mt-3 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
+              <button
+                onClick={handleLogout}
+                className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+              >
+                <LogOut size={17} />
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
