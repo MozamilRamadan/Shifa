@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, X, RefreshCw } from "lucide-react";
 
 import { adminService } from "../../services/adminService";
@@ -28,27 +28,39 @@ export default function PendingRequests() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
-
-  const loadDoctors = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const response = await adminService.getDoctors(1, 10);
-
-      setDoctors(
-        response.items.filter((doctor) => doctor.applicationStatus === 1),
-      );
-    } catch {
-      setError("Unable to load pending doctor applications.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let isMounted = true;
+
+    async function loadDoctors() {
+      try {
+        const response = await adminService.getDoctors(1, 10);
+
+        if (isMounted) {
+          setDoctors(
+            response.items.filter(
+              (doctor) => doctor.applicationStatus === 1,
+            ),
+          );
+        }
+      } catch {
+        if (isMounted) {
+          setError("Unable to load pending doctor applications.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
     void loadDoctors();
-  }, [loadDoctors]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [reloadKey]);
 
   const handleAction = async (
     doctorId: number,
@@ -73,6 +85,12 @@ export default function PendingRequests() {
     }
   };
 
+  const handleRefresh = () => {
+    setLoading(true);
+    setError(null);
+    setReloadKey((previous) => previous + 1);
+  };
+
   return (
     <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-5 flex items-center justify-between">
@@ -86,7 +104,7 @@ export default function PendingRequests() {
         </div>
 
         <button
-          onClick={() => void loadDoctors()}
+          onClick={handleRefresh}
           disabled={loading}
           aria-label="Refresh doctor applications"
           className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600 disabled:opacity-50"
@@ -170,7 +188,7 @@ export default function PendingRequests() {
                           onClick={() =>
                             void handleAction(doctor.doctorId, 2)
                           }
-                          disabled={isProcessing || processingId !== null}
+                          disabled={processingId !== null}
                           aria-label={`Approve Dr. ${doctor.firstName} ${doctor.lastName}`}
                           className="rounded-md bg-emerald-500 p-1.5 text-white transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
                         >
@@ -181,7 +199,7 @@ export default function PendingRequests() {
                           onClick={() =>
                             void handleAction(doctor.doctorId, 3)
                           }
-                          disabled={isProcessing || processingId !== null}
+                          disabled={processingId !== null}
                           aria-label={`Reject Dr. ${doctor.firstName} ${doctor.lastName}`}
                           className="rounded-md bg-red-500 p-1.5 text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                         >
