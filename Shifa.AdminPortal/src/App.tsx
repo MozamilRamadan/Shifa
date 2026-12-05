@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import Login from "./pages/auth/Login";
 import Dashboard from "./pages/Dashboard";
 import UsersManagement from "./pages/UsersManagement";
+import DoctorsManagement from "./pages/DoctorsManagement";
 
 function AppRoutes() {
   const { isAuthenticated, isAdmin } = useAuth();
@@ -28,6 +29,7 @@ function AppRoutes() {
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="/doctors" element={<DoctorsManagement />} />
     </Routes>
   );
 }
