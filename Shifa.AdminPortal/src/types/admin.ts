@@ -44,3 +44,19 @@ export interface AdminDoctor {
   applicationStatus: number;
   createdAt: string;
 }
+
+
+export interface AdminUser {
+  userId: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface UpdateUserStatusRequest {
+  isActive: boolean;
+}
+

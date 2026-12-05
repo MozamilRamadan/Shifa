@@ -4,6 +4,7 @@ import type {
   AdminDashboard,
   AuditLog,
   AdminDoctor,
+  AdminUser,
   PagedAdminResponse,
 } from "../types/admin";
 
@@ -31,25 +32,48 @@ export const adminService = {
 
     return response.data;
   },
+
   async getDoctors(
-  pageNumber = 1,
-  pageSize = 10,
-    ): Promise<PagedAdminResponse<AdminDoctor>> {
+    pageNumber = 1,
+    pageSize = 10,
+  ): Promise<PagedAdminResponse<AdminDoctor>> {
     const response = await api.get<PagedAdminResponse<AdminDoctor>>(
-        `${ADMIN_ENDPOINT}/doctors`,
-        { params: { pageNumber, pageSize } },
+      `${ADMIN_ENDPOINT}/doctors`,
+      { params: { pageNumber, pageSize } },
     );
 
     return response.data;
-    },
+  },
 
-    async updateDoctorApplicationStatus(
+  async updateDoctorApplicationStatus(
     doctorId: number,
     applicationStatus: 2 | 3,
-    ): Promise<void> {
+  ): Promise<void> {
     await api.put(
-        `${ADMIN_ENDPOINT}/doctors/${doctorId}/application-status`,
-        { applicationStatus },
+      `${ADMIN_ENDPOINT}/doctors/${doctorId}/application-status`,
+      { applicationStatus },
     );
-    },
+  },
+
+  async getUsers(
+    pageNumber = 1,
+    pageSize = 10,
+  ): Promise<PagedAdminResponse<AdminUser>> {
+    const response = await api.get<PagedAdminResponse<AdminUser>>(
+      `${ADMIN_ENDPOINT}/users`,
+      { params: { pageNumber, pageSize } },
+    );
+
+    return response.data;
+  },
+
+  async updateUserStatus(
+    userId: number,
+    isActive: boolean,
+  ): Promise<void> {
+    await api.put(
+      `${ADMIN_ENDPOINT}/users/${userId}/status`,
+      { isActive },
+    );
+  },
 };

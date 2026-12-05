@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 
-import adminService from "../../services/adminService";
+import{ adminService } from "../../services/adminService";
 import type { AdminDashboard } from "../../types/admin";
 
 export default function SystemOverview() {
