@@ -216,4 +216,43 @@ public class AdminRepository : IAdminRepository
 
         return true;
     }
+    public async Task<PagedAdminResponse<AdminPatientResponse>> GetPatientsAsync(
+    int pageNumber,
+    int pageSize)
+    {
+        var query =
+            from patient in _context.Patients.AsNoTracking()
+            join user in _context.Users.AsNoTracking()
+                on patient.UserId equals user.Id
+            orderby user.CreatedAt descending
+            select new AdminPatientResponse
+            {
+                PatientId = patient.Id,
+                UserId = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email ?? string.Empty,
+                DateOfBirth = patient.DateOfBirth,
+                Gender = patient.Gender,
+                BloodType = patient.BloodType,
+                Address = patient.Address,
+                IsActive = user.IsActive,
+                CreatedAt = user.CreatedAt
+            };
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedAdminResponse<AdminPatientResponse>
+        {
+            Items = items,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
 }

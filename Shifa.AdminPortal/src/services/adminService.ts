@@ -4,6 +4,7 @@ import type {
   AdminDashboard,
   AuditLog,
   AdminDoctor,
+  AdminPatient,
   AdminUser,
   PagedAdminResponse,
 } from "../types/admin";
@@ -44,6 +45,23 @@ export const adminService = {
 
     return response.data;
   },
+
+  export const getPatients = async (
+  pageNumber = 1,
+  pageSize = 10
+): Promise<PagedAdminResponse<AdminPatient>> => {
+  const response = await api.get<PagedAdminResponse<AdminPatient>>(
+    `${ADMIN_ENDPOINT}/patients`,
+    {
+      params: {
+        pageNumber,
+        pageSize,
+      },
+    }
+  );
+
+  return response.data;
+},
 
   async updateDoctorApplicationStatus(
     doctorId: number,

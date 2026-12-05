@@ -35,14 +35,24 @@ public class AdminController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("patients")]
+    public async Task<IActionResult> GetPatients(
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        var result = await _adminService.GetPatientsAsync(
+            pageNumber, pageSize);
+
+        return Ok(result);
+    }
 
     [HttpGet("audit-logs")]
     public async Task<IActionResult> GetAuditLogs(
-      [FromQuery] int pageNumber = 1,
-      [FromQuery] int pageSize = 10,
-      [FromQuery] string? action = null,
-      [FromQuery] string? entityName = null,
-      [FromQuery] int? userId = null)
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? action = null,
+        [FromQuery] string? entityName = null,
+        [FromQuery] int? userId = null)
     {
         var result = await _adminService.GetAuditLogsAsync(
             pageNumber,
@@ -56,8 +66,8 @@ public class AdminController : ControllerBase
 
     [HttpPut("users/{userId:int}/status")]
     public async Task<IActionResult> UpdateUserStatus(
-    int userId,
-    [FromBody] UpdateUserStatusRequest request)
+        int userId,
+        [FromBody] UpdateUserStatusRequest request)
     {
         var adminUserIdValue = User.FindFirst(
             System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
@@ -76,7 +86,6 @@ public class AdminController : ControllerBase
         return NoContent();
     }
 
-
     [HttpGet("doctors")]
     public async Task<IActionResult> GetDoctors(
         [FromQuery] int pageNumber = 1,
@@ -87,7 +96,6 @@ public class AdminController : ControllerBase
 
         return Ok(result);
     }
-
 
     [HttpPut("doctors/{doctorId:int}/application-status")]
     public async Task<IActionResult> UpdateDoctorApplicationStatusAsync(

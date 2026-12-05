@@ -10,9 +10,10 @@ public class AdminService : IAdminService
 {
     private readonly IAdminRepository _adminRepository;
     private readonly IAuditLogService _auditLogService;
+
     public AdminService(
-    IAdminRepository adminRepository,
-    IAuditLogService auditLogService)
+        IAdminRepository adminRepository,
+        IAuditLogService auditLogService)
     {
         _adminRepository = adminRepository;
         _auditLogService = auditLogService;
@@ -39,6 +40,15 @@ public class AdminService : IAdminService
         ValidatePagination(pageNumber, pageSize);
 
         return await _adminRepository.GetDoctorsAsync(pageNumber, pageSize);
+    }
+
+    public async Task<PagedAdminResponse<AdminPatientResponse>> GetPatientsAsync(
+        int pageNumber,
+        int pageSize)
+    {
+        ValidatePagination(pageNumber, pageSize);
+
+        return await _adminRepository.GetPatientsAsync(pageNumber, pageSize);
     }
 
     public async Task<PagedAdminResponse<AuditLogResponse>> GetAuditLogsAsync(

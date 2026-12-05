@@ -1,13 +1,15 @@
 
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
-import { AuthProvider} from "./contexts/AuthContext";
-import { useAuth} from "./contexts/useAuth";
+import { AuthProvider } from "./contexts/AuthContext";
+import { useAuth } from "./contexts/useAuth";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+
 import Login from "./pages/auth/Login";
 import Dashboard from "./pages/Dashboard";
 import UsersManagement from "./pages/UsersManagement";
 import DoctorsManagement from "./pages/DoctorsManagement";
+import PatientsManagement from "./pages/PatientsManagement";
 
 function AppRoutes() {
   const { isAuthenticated, isAdmin } = useAuth();
@@ -26,7 +28,8 @@ function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/users" element={<UsersManagement />} />
-        <Route path="/doctors" element={<DoctorsManagement />} /> 
+        <Route path="/doctors" element={<DoctorsManagement />} />
+        <Route path="/patients" element={<PatientsManagement />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

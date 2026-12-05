@@ -60,3 +60,19 @@ export interface UpdateUserStatusRequest {
   isActive: boolean;
 }
 
+export interface AdminPatient {
+  patientId: number;
+  userId: number;
+
+  firstName: string;
+  lastName: string;
+  email: string;
+
+  dateOfBirth: string | null;
+  gender: string | null;
+  bloodType: string | null;
+  address: string | null;
+
+  isActive: boolean;
+  createdAt: string;
+}

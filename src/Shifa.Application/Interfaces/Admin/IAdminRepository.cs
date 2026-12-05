@@ -1,4 +1,5 @@
-﻿using Shifa.Application.DTOs.Admin;
+﻿
+using Shifa.Application.DTOs.Admin;
 using Shifa.Domain.Enums;
 
 namespace Shifa.Application.Interfaces.Admin;
@@ -12,6 +13,10 @@ public interface IAdminRepository
         int pageSize);
 
     Task<PagedAdminResponse<AdminDoctorResponse>> GetDoctorsAsync(
+        int pageNumber,
+        int pageSize);
+
+    Task<PagedAdminResponse<AdminPatientResponse>> GetPatientsAsync(
         int pageNumber,
         int pageSize);
 

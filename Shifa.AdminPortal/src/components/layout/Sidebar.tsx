@@ -24,7 +24,7 @@ const navigation = [
   { label: "Dashboard", icon: Home, path: "/" },
   { label: "Users Management", icon: Users, path: "/users" },
   { label: "Doctors", icon: Stethoscope, path: "/doctors" },
-  { label: "Patients", icon: UserRound },
+  { label: "Patients", icon: UserRound, path: "/patients" },
   { label: "Permissions", icon: ShieldCheck },
   { label: "Medical Records", icon: ClipboardList },
   { label: "Appointments", icon: CalendarDays },
