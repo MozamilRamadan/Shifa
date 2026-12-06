@@ -43,5 +43,12 @@ public interface IAdminService
     int pageNumber,
     int pageSize);
 
+    Task<PagedAdminResponse<AdminAppointmentResponse>> GetAppointmentsAsync(
+    int pageNumber,
+    int pageSize);
+
+    Task<PagedAdminResponse<AdminMedicalRecordResponse>> GetMedicalRecordsAsync(
+    int pageNumber,
+    int pageSize);
 
 }

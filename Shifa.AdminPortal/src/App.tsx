@@ -12,6 +12,8 @@ import DoctorsManagement from "./pages/DoctorsManagement";
 import PatientsManagement from "./pages/PatientsManagement";
 import PermissionsManagement from "./pages/PermissionsManagement";
 import AuditLogsManagement from "./pages/AuditLogsManagement";
+import AppointmentsManagement from "./pages/AppointmentsManagement";
+import MedicalRecordsManagement from "./pages/MedicalRecordsManagement";
 
 function AppRoutes() {
   const { isAuthenticated, isAdmin } = useAuth();
@@ -34,6 +36,8 @@ function AppRoutes() {
         <Route path="/patients" element={<PatientsManagement />} />
         <Route path="/permissions" element={<PermissionsManagement  />} />
         <Route path="/audit-logs" element={<AuditLogsManagement />} />
+        <Route path="/appointments" element={<AppointmentsManagement />} />
+        <Route path="/medical-records"element={<MedicalRecordsManagement />}/>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

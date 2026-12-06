@@ -256,6 +256,60 @@ public class AdminRepository : IAdminRepository
         };
     }
 
+    public async Task<PagedAdminResponse<AdminAppointmentResponse>> GetAppointmentsAsync(
+    int pageNumber,
+    int pageSize)
+    {
+        var query =
+            from appointment in _context.Appointments.AsNoTracking()
+            join patient in _context.Patients.AsNoTracking()
+                on appointment.PatientId equals patient.Id
+            join patientUser in _context.Users.AsNoTracking()
+                on patient.UserId equals patientUser.Id
+            join doctor in _context.Doctors.AsNoTracking()
+                on appointment.DoctorId equals doctor.Id
+            join doctorUser in _context.Users.AsNoTracking()
+                on doctor.UserId equals doctorUser.Id
+            orderby appointment.StartAt descending
+            select new AdminAppointmentResponse
+            {
+                AppointmentId = appointment.Id,
+
+                PatientId = patient.Id,
+                PatientName = patientUser.FirstName + " " + patientUser.LastName,
+                PatientEmail = patientUser.Email ?? string.Empty,
+
+                DoctorId = doctor.Id,
+                DoctorName = doctorUser.FirstName + " " + doctorUser.LastName,
+                DoctorEmail = doctorUser.Email ?? string.Empty,
+
+                StartAt = appointment.StartAt,
+                EndAt = appointment.EndAt,
+
+                Reason = appointment.Reason,
+                Notes = appointment.Notes,
+
+                Status = appointment.Status.ToString(),
+
+                CreatedAt = appointment.CreatedAt
+            };
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedAdminResponse<AdminAppointmentResponse>
+        {
+            Items = items,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
+    
     public async Task<PagedAdminResponse<AdminPermissionResponse>> GetPermissionsAsync(
     int pageNumber,
     int pageSize)
@@ -306,4 +360,62 @@ public class AdminRepository : IAdminRepository
             TotalCount = totalCount
         };
     }
+
+    public async Task<PagedAdminResponse<AdminMedicalRecordResponse>> GetMedicalRecordsAsync(
+    int pageNumber,
+    int pageSize)
+    {
+        var query =
+            from record in _context.MedicalRecords.AsNoTracking()
+            join patient in _context.Patients.AsNoTracking()
+                on record.PatientId equals patient.Id
+            join patientUser in _context.Users.AsNoTracking()
+                on patient.UserId equals patientUser.Id
+            join doctor in _context.Doctors.AsNoTracking()
+                on record.DoctorId equals doctor.Id
+            join doctorUser in _context.Users.AsNoTracking()
+                on doctor.UserId equals doctorUser.Id
+            orderby record.RecordDate descending
+            select new AdminMedicalRecordResponse
+            {
+                RecordId = record.Id,
+
+                PatientId = patient.Id,
+                PatientName = patientUser.FirstName + " " + patientUser.LastName,
+                PatientEmail = patientUser.Email ?? string.Empty,
+
+                DoctorId = doctor.Id,
+                DoctorName = doctorUser.FirstName + " " + doctorUser.LastName,
+                DoctorEmail = doctorUser.Email ?? string.Empty,
+
+                Title = record.Title,
+                Diagnosis = record.Diagnosis,
+                Description = record.Description,
+                Treatment = record.Treatment,
+                Prescription = record.Prescription,
+
+                RecordDate = record.RecordDate,
+                CreatedAt = record.CreatedAt,
+
+                Status = record.Status.ToString(),
+                FilesCount = record.Files.Count()
+            };
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedAdminResponse<AdminMedicalRecordResponse>
+        {
+            Items = items,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
+
+
 }

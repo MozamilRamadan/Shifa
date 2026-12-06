@@ -183,5 +183,27 @@ public class AdminService : IAdminService
     }
 
 
+    public async Task<PagedAdminResponse<AdminAppointmentResponse>> GetAppointmentsAsync(
+    int pageNumber,
+    int pageSize)
+    {
+        ValidatePagination(pageNumber, pageSize);
+
+        return await _adminRepository.GetAppointmentsAsync(
+            pageNumber,
+            pageSize);
+    }
+
+    public async Task<PagedAdminResponse<AdminMedicalRecordResponse>> GetMedicalRecordsAsync(
+    int pageNumber,
+    int pageSize)
+    {
+        ValidatePagination(pageNumber, pageSize);
+
+        return await _adminRepository.GetMedicalRecordsAsync(
+            pageNumber,
+            pageSize);
+    }
+
 
 }

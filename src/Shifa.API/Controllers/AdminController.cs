@@ -87,6 +87,29 @@ public class AdminController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("medical-records")]
+    public async Task<IActionResult> GetMedicalRecords(
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
+    {
+        var result = await _adminService.GetMedicalRecordsAsync(
+            pageNumber,
+            pageSize);
+
+        return Ok(result);
+    }
+
+    [HttpGet("appointments")]
+    public async Task<IActionResult> GetAppointments(
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
+    {
+        var result = await _adminService.GetAppointmentsAsync(
+            pageNumber,
+            pageSize);
+
+        return Ok(result);
+    }
 
     [HttpPut("users/{userId:int}/status")]
     public async Task<IActionResult> UpdateUserStatus(

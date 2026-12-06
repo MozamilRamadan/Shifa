@@ -95,3 +95,48 @@ export interface AdminPermission {
   expiresAt: string | null;
   respondedAt: string | null;
 }
+
+export interface AdminAppointment {
+  appointmentId: number;
+
+  patientId: number;
+  patientName: string;
+  patientEmail: string;
+
+  doctorId: number;
+  doctorName: string;
+  doctorEmail: string;
+
+  startAt: string;
+  endAt: string;
+
+  reason: string | null;
+  notes: string | null;
+
+  status: string;
+  createdAt: string;
+}
+
+export interface AdminMedicalRecord {
+  recordId: number;
+
+  patientId: number;
+  patientName: string;
+  patientEmail: string;
+
+  doctorId: number;
+  doctorName: string;
+  doctorEmail: string;
+
+  title: string;
+  diagnosis: string;
+  description: string | null;
+  treatment: string | null;
+  prescription: string | null;
+
+  recordDate: string;
+  createdAt: string;
+
+  status: string;
+  filesCount: number;
+}

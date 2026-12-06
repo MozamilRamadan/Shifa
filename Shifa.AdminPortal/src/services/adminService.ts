@@ -4,9 +4,14 @@ import type {
   AuditLog,
   AdminDoctor,
   AdminPatient,
+  AdminMedicalRecord,
   AdminPermission,
   AdminUser,
   PagedAdminResponse,
+} from "../types/admin";
+
+import type {
+  AdminAppointment,
 } from "../types/admin";
 
 const ADMIN_ENDPOINT = "/Admin";
@@ -58,6 +63,23 @@ export const adminService = {
     return response.data;
   },
 
+  async getMedicalRecords(
+  pageNumber: number = 1,
+  pageSize: number = 10,
+): Promise<PagedAdminResponse<AdminMedicalRecord>> {
+  const response = await api.get<PagedAdminResponse<AdminMedicalRecord>>(
+    `${ADMIN_ENDPOINT}/medical-records`,
+    {
+      params: {
+        pageNumber,
+        pageSize,
+      },
+    },
+  );
+
+  return response.data;
+},
+
   async getPermissions(
   pageNumber = 1,
   pageSize = 10,
@@ -101,4 +123,19 @@ export const adminService = {
       { isActive },
     );
   },
+
+  async getAppointments(
+  pageNumber: number = 1,
+  pageSize: number = 10,
+  ): Promise<PagedAdminResponse<AdminAppointment>> {
+    const response = await api.get<PagedAdminResponse<AdminAppointment>>(
+      `${ADMIN_ENDPOINT}/appointments`,
+      {
+        params: { pageNumber, pageSize },
+      },
+    );
+
+    return response.data;
+  },
+
 };
