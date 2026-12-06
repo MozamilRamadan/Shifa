@@ -44,4 +44,26 @@ class ProfileRepository {
     final response = await _dio.get('Doctors/me');
     return Map<String, dynamic>.from(response.data);
   }
+
+  Future<Map<String, dynamic>> createDoctorProfile({
+  required String specialization,
+  required String licenseNumber,
+  String? qualification,
+  int? yearsOfExperience,
+  String? clinicAddress,
+  }) async {
+    final response = await _dio.post(
+      'Doctors/profile',
+      data: {
+        'specialization': specialization,
+        'licenseNumber': licenseNumber,
+        'qualification': qualification,
+        'yearsOfExperience': yearsOfExperience,
+        'clinicAddress': clinicAddress,
+      },
+    );
+
+    return Map<String, dynamic>.from(response.data);
+  }
+
 }

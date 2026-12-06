@@ -19,6 +19,7 @@ import '../../features/doctor/records/doctor_records_screen.dart';
 import '../../features/doctor/appointments/doctor_appointments_screen.dart';
 import '../../features/doctor/permissions/doctor_permissions_screen.dart';
 import '../../features/profile/doctor_profile_screen.dart';
+import '../../features/profile/become_doctor_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -138,6 +139,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/doctor-profile',
         name: 'doctor-profile',
         builder: (context, state) => const DoctorProfileScreen(),
+      ),
+      GoRoute(
+        path: '/patient-become-doctor',
+        name: 'patient-become-doctor',
+        builder: (context, state) => const BecomeDoctorScreen(),
       ),
     ],
   );

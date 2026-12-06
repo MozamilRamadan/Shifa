@@ -267,4 +267,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noReasonProvided => 'لم يحدد الطبيب سبباً للطلب';
+
+  @override
+  String get patientIdLabel => 'رقم المريض';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get becomeDoctor => 'التحول إلى طبيب';
+
+  @override
+  String get becomeDoctorSubtitle =>
+      'قدّم طلباً للحصول على حساب طبيب واعتماد مؤهلاتك.';
+
+  @override
+  String get doctorApplication => 'طلب الانضمام كطبيب';
+
+  @override
+  String get doctorApplicationDescription =>
+      'أكمل البيانات التالية للتقديم كطبيب. سيقوم مسؤول النظام بمراجعة طلبك.';
+
+  @override
+  String get specialization => 'التخصص';
+
+  @override
+  String get specializationHint => 'مثال: أمراض القلب';
+
+  @override
+  String get specializationRequired => 'التخصص مطلوب';
+
+  @override
+  String get licenseNumber => 'رقم الترخيص الطبي';
+
+  @override
+  String get licenseNumberHint => 'أدخل رقم الترخيص الطبي';
+
+  @override
+  String get licenseNumberRequired => 'رقم الترخيص مطلوب';
+
+  @override
+  String get qualification => 'المؤهل العلمي';
+
+  @override
+  String get qualificationHint => 'مثال: بكالوريوس الطب والجراحة';
+
+  @override
+  String get yearsOfExperience => 'سنوات الخبرة';
+
+  @override
+  String get yearsOfExperienceHint => 'مثال: 5';
+
+  @override
+  String get invalidExperience => 'أدخل رقماً بين 0 و70';
+
+  @override
+  String get clinicAddress => 'عنوان العيادة';
+
+  @override
+  String get clinicAddressHint => 'أدخل عنوان العيادة (اختياري)';
+
+  @override
+  String get submitApplication => 'إرسال الطلب';
+
+  @override
+  String get applicationNote =>
+      'سيظل حسابك حساب مريض حتى يوافق مسؤول النظام على طلبك.';
+
+  @override
+  String get applicationSubmitted => 'تم إرسال الطلب!';
+
+  @override
+  String get applicationSubmittedMessage =>
+      'تم إرسال طلبك بنجاح. سيقوم مسؤول النظام بمراجعة بياناتك، وستحصل على صلاحيات الطبيب بعد الموافقة.';
+
+  @override
+  String get backToProfile => 'العودة إلى الملف الشخصي';
+
+  @override
+  String get applicationFailed => 'فشل إرسال الطلب. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get applicationAlreadyExists => 'يوجد ملف طبيب أو طلب سابق بالفعل.';
+
+  @override
+  String get applicationInvalidData =>
+      'يرجى مراجعة البيانات والمحاولة مرة أخرى.';
+
+  @override
+  String get applicationUnauthorized => 'ليس لديك صلاحية لتقديم هذا الطلب.';
+
+  @override
+  String get requiredField => 'هذا الحقل مطلوب';
+
+  @override
+  String get minimumTwoCharacters => 'يجب إدخال حرفين على الأقل';
+
+  @override
+  String get minimumThreeCharacters => 'يجب إدخال 3 أحرف على الأقل';
 }

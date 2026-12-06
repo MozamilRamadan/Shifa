@@ -267,4 +267,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noReasonProvided => 'No reason provided';
+
+  @override
+  String get patientIdLabel => 'Patient ID';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get becomeDoctor => 'Become a Doctor';
+
+  @override
+  String get becomeDoctorSubtitle =>
+      'Apply for a doctor account and get verified.';
+
+  @override
+  String get doctorApplication => 'Doctor Application';
+
+  @override
+  String get doctorApplicationDescription =>
+      'Complete the information below to apply for a doctor account. Your application will be reviewed by an administrator.';
+
+  @override
+  String get specialization => 'Specialization';
+
+  @override
+  String get specializationHint => 'e.g. Cardiology';
+
+  @override
+  String get specializationRequired => 'Specialization is required';
+
+  @override
+  String get licenseNumber => 'Medical License Number';
+
+  @override
+  String get licenseNumberHint => 'Enter your license number';
+
+  @override
+  String get licenseNumberRequired => 'License number is required';
+
+  @override
+  String get qualification => 'Qualification';
+
+  @override
+  String get qualificationHint => 'e.g. M.B.B.Ch';
+
+  @override
+  String get yearsOfExperience => 'Years of Experience';
+
+  @override
+  String get yearsOfExperienceHint => 'e.g. 5';
+
+  @override
+  String get invalidExperience => 'Enter a number between 0 and 70';
+
+  @override
+  String get clinicAddress => 'Clinic Address';
+
+  @override
+  String get clinicAddressHint => 'Enter your clinic address (optional)';
+
+  @override
+  String get submitApplication => 'Submit Application';
+
+  @override
+  String get applicationNote =>
+      'Your account will remain a patient account until an administrator approves your application.';
+
+  @override
+  String get applicationSubmitted => 'Application Submitted!';
+
+  @override
+  String get applicationSubmittedMessage =>
+      'Your doctor application has been submitted successfully. An administrator will review your information. You will receive doctor access after approval.';
+
+  @override
+  String get backToProfile => 'Back to Profile';
+
+  @override
+  String get applicationFailed =>
+      'Failed to submit your application. Please try again.';
+
+  @override
+  String get applicationAlreadyExists =>
+      'A doctor profile or application already exists.';
+
+  @override
+  String get applicationInvalidData =>
+      'Please check your information and try again.';
+
+  @override
+  String get applicationUnauthorized =>
+      'You are not authorized to submit this application.';
+
+  @override
+  String get requiredField => 'This field is required';
+
+  @override
+  String get minimumTwoCharacters => 'Must contain at least 2 characters';
+
+  @override
+  String get minimumThreeCharacters => 'Enter at least 3 characters';
 }

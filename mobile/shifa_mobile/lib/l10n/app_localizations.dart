@@ -607,6 +607,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No reason provided'**
   String get noReasonProvided;
+
+  /// No description provided for @patientIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient ID'**
+  String get patientIdLabel;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePassword;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @becomeDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a Doctor'**
+  String get becomeDoctor;
+
+  /// No description provided for @becomeDoctorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for a doctor account and get verified.'**
+  String get becomeDoctorSubtitle;
+
+  /// No description provided for @doctorApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor Application'**
+  String get doctorApplication;
+
+  /// No description provided for @doctorApplicationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the information below to apply for a doctor account. Your application will be reviewed by an administrator.'**
+  String get doctorApplicationDescription;
+
+  /// No description provided for @specialization.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialization'**
+  String get specialization;
+
+  /// No description provided for @specializationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Cardiology'**
+  String get specializationHint;
+
+  /// No description provided for @specializationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialization is required'**
+  String get specializationRequired;
+
+  /// No description provided for @licenseNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical License Number'**
+  String get licenseNumber;
+
+  /// No description provided for @licenseNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your license number'**
+  String get licenseNumberHint;
+
+  /// No description provided for @licenseNumberRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'License number is required'**
+  String get licenseNumberRequired;
+
+  /// No description provided for @qualification.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualification'**
+  String get qualification;
+
+  /// No description provided for @qualificationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. M.B.B.Ch'**
+  String get qualificationHint;
+
+  /// No description provided for @yearsOfExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Years of Experience'**
+  String get yearsOfExperience;
+
+  /// No description provided for @yearsOfExperienceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5'**
+  String get yearsOfExperienceHint;
+
+  /// No description provided for @invalidExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number between 0 and 70'**
+  String get invalidExperience;
+
+  /// No description provided for @clinicAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic Address'**
+  String get clinicAddress;
+
+  /// No description provided for @clinicAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your clinic address (optional)'**
+  String get clinicAddressHint;
+
+  /// No description provided for @submitApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Application'**
+  String get submitApplication;
+
+  /// No description provided for @applicationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will remain a patient account until an administrator approves your application.'**
+  String get applicationNote;
+
+  /// No description provided for @applicationSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Application Submitted!'**
+  String get applicationSubmitted;
+
+  /// No description provided for @applicationSubmittedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your doctor application has been submitted successfully. An administrator will review your information. You will receive doctor access after approval.'**
+  String get applicationSubmittedMessage;
+
+  /// No description provided for @backToProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Profile'**
+  String get backToProfile;
+
+  /// No description provided for @applicationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit your application. Please try again.'**
+  String get applicationFailed;
+
+  /// No description provided for @applicationAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A doctor profile or application already exists.'**
+  String get applicationAlreadyExists;
+
+  /// No description provided for @applicationInvalidData.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your information and try again.'**
+  String get applicationInvalidData;
+
+  /// No description provided for @applicationUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not authorized to submit this application.'**
+  String get applicationUnauthorized;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get requiredField;
+
+  /// No description provided for @minimumTwoCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Must contain at least 2 characters'**
+  String get minimumTwoCharacters;
+
+  /// No description provided for @minimumThreeCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 3 characters'**
+  String get minimumThreeCharacters;
 }
 
 class _AppLocalizationsDelegate
