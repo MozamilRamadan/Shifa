@@ -25,10 +25,10 @@ const navigation = [
   { label: "Users Management", icon: Users, path: "/users" },
   { label: "Doctors", icon: Stethoscope, path: "/doctors" },
   { label: "Patients", icon: UserRound, path: "/patients" },
-  { label: "Permissions", icon: ShieldCheck },
+  { label: "Permissions", icon: ShieldCheck, path: "/permissions" },
   { label: "Medical Records", icon: ClipboardList },
   { label: "Appointments", icon: CalendarDays },
-  { label: "System Logs", icon: Activity },
+  { label: "System Logs", icon: Activity, path: "/audit-logs"  },
   { label: "Settings", icon: Settings },
 ];
 

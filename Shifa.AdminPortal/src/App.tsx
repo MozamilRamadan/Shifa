@@ -10,6 +10,8 @@ import Dashboard from "./pages/Dashboard";
 import UsersManagement from "./pages/UsersManagement";
 import DoctorsManagement from "./pages/DoctorsManagement";
 import PatientsManagement from "./pages/PatientsManagement";
+import PermissionsManagement from "./pages/PermissionsManagement";
+import AuditLogsManagement from "./pages/AuditLogsManagement";
 
 function AppRoutes() {
   const { isAuthenticated, isAdmin } = useAuth();
@@ -30,6 +32,8 @@ function AppRoutes() {
         <Route path="/users" element={<UsersManagement />} />
         <Route path="/doctors" element={<DoctorsManagement />} />
         <Route path="/patients" element={<PatientsManagement />} />
+        <Route path="/permissions" element={<PermissionsManagement  />} />
+        <Route path="/audit-logs" element={<AuditLogsManagement />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

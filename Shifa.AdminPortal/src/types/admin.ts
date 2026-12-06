@@ -76,3 +76,22 @@ export interface AdminPatient {
   isActive: boolean;
   createdAt: string;
 }
+
+export interface AdminPermission {
+  permissionId: number;
+
+  doctorId: number;
+  doctorName: string;
+  doctorEmail: string;
+
+  patientId: number;
+  patientName: string;
+  patientEmail: string;
+
+  reason: string | null;
+  status: string;
+
+  createdAt: string;
+  expiresAt: string | null;
+  respondedAt: string | null;
+}

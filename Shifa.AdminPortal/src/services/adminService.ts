@@ -4,6 +4,7 @@ import type {
   AuditLog,
   AdminDoctor,
   AdminPatient,
+  AdminPermission,
   AdminUser,
   PagedAdminResponse,
 } from "../types/admin";
@@ -51,6 +52,18 @@ export const adminService = {
   ): Promise<PagedAdminResponse<AdminPatient>> {
     const response = await api.get<PagedAdminResponse<AdminPatient>>(
       `${ADMIN_ENDPOINT}/patients`,
+      { params: { pageNumber, pageSize } },
+    );
+
+    return response.data;
+  },
+
+  async getPermissions(
+  pageNumber = 1,
+  pageSize = 10,
+  ): Promise<PagedAdminResponse<AdminPermission>> {
+    const response = await api.get<PagedAdminResponse<AdminPermission>>(
+      `${ADMIN_ENDPOINT}/permissions`,
       { params: { pageNumber, pageSize } },
     );
 
