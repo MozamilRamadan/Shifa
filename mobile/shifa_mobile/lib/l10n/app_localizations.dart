@@ -799,6 +799,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter at least 3 characters'**
   String get minimumThreeCharacters;
+
+  /// No description provided for @doctorApplicationStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Application Status'**
+  String get doctorApplicationStatus;
+
+  /// No description provided for @doctorApplicationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Review'**
+  String get doctorApplicationPending;
+
+  /// No description provided for @doctorApplicationPendingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application is being reviewed by an administrator. Please wait for the review to finish.'**
+  String get doctorApplicationPendingDescription;
+
+  /// No description provided for @doctorApplicationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Application Approved'**
+  String get doctorApplicationApproved;
+
+  /// No description provided for @doctorApplicationApprovedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! Your doctor application has been approved.'**
+  String get doctorApplicationApprovedDescription;
+
+  /// No description provided for @doctorApplicationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Application Rejected'**
+  String get doctorApplicationRejected;
+
+  /// No description provided for @doctorApplicationRejectedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfortunately, your application was rejected. Please contact the administrator for more information.'**
+  String get doctorApplicationRejectedDescription;
+
+  /// No description provided for @doctorApplicationUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Status'**
+  String get doctorApplicationUnknown;
+
+  /// No description provided for @doctorApplicationUnknownDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not determine your application status.'**
+  String get doctorApplicationUnknownDescription;
+
+  /// No description provided for @doctorApplicationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Application Details'**
+  String get doctorApplicationDetails;
+
+  /// No description provided for @refreshApplicationStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Status'**
+  String get refreshApplicationStatus;
+
+  /// No description provided for @applicationStatusLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'applicationStatusLoadFailed'**
+  String get applicationStatusLoadFailed;
 }
 
 class _AppLocalizationsDelegate

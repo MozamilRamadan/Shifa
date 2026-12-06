@@ -124,6 +124,21 @@
   "applicationUnauthorized": "You are not authorized to submit this application.",
   "requiredField": "This field is required",
   "minimumTwoCharacters": "Must contain at least 2 characters",
-  "minimumThreeCharacters": "Enter at least 3 characters"
+  "minimumThreeCharacters": "Enter at least 3 characters",
+  "doctorApplicationStatus": "Application Status",
+  "doctorApplicationPending": "Pending Review",
+  "doctorApplicationPendingDescription": "Your application is being reviewed by an administrator. Please wait for the review to finish.",
+  "doctorApplicationApproved": "Application Approved",
+  "doctorApplicationApprovedDescription": "Congratulations! Your doctor application has been approved.",
+  "doctorApplicationRejected": "Application Rejected",
+  "doctorApplicationRejectedDescription": "Unfortunately, your application was rejected. Please contact the administrator for more information.",
+  "doctorApplicationUnknown": "Unknown Status",
+  "doctorApplicationUnknownDescription": "We could not determine your application status.",
+  "doctorApplicationDetails": "Application Details",
+  "refreshApplicationStatus": "Refresh Status",
+  "becomeDoctor": "Become a Doctor",
+  "doctorApplication": "Doctor Application",
+  "specialization": "Specialization",
+  "applicationStatusLoadFailed":"applicationStatusLoadFailed"
 
 }

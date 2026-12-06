@@ -371,4 +371,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get minimumThreeCharacters => 'Enter at least 3 characters';
+
+  @override
+  String get doctorApplicationStatus => 'Application Status';
+
+  @override
+  String get doctorApplicationPending => 'Pending Review';
+
+  @override
+  String get doctorApplicationPendingDescription =>
+      'Your application is being reviewed by an administrator. Please wait for the review to finish.';
+
+  @override
+  String get doctorApplicationApproved => 'Application Approved';
+
+  @override
+  String get doctorApplicationApprovedDescription =>
+      'Congratulations! Your doctor application has been approved.';
+
+  @override
+  String get doctorApplicationRejected => 'Application Rejected';
+
+  @override
+  String get doctorApplicationRejectedDescription =>
+      'Unfortunately, your application was rejected. Please contact the administrator for more information.';
+
+  @override
+  String get doctorApplicationUnknown => 'Unknown Status';
+
+  @override
+  String get doctorApplicationUnknownDescription =>
+      'We could not determine your application status.';
+
+  @override
+  String get doctorApplicationDetails => 'Application Details';
+
+  @override
+  String get refreshApplicationStatus => 'Refresh Status';
+
+  @override
+  String get applicationStatusLoadFailed => 'applicationStatusLoadFailed';
 }

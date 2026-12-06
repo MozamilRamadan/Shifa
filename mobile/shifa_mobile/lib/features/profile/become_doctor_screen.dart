@@ -23,8 +23,17 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
   final _experienceController = TextEditingController();
   final _clinicAddressController = TextEditingController();
 
-  bool _isLoading = false;
-  bool _isSubmitted = false;
+  bool _isLoading = true;
+  bool _isSubmitting = false;
+  bool _hasApplication = false;
+  String? _loadError;
+  Map<String, dynamic>? _doctorProfile;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDoctorApplication();
+  }
 
   @override
   void dispose() {
@@ -34,6 +43,50 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
     _experienceController.dispose();
     _clinicAddressController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadDoctorApplication() async {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+
+    try {
+      final profile = await ref
+          .read(profileRepositoryProvider)
+          .getMyDoctorProfile();
+
+      if (!mounted) return;
+
+      setState(() {
+        _doctorProfile = profile;
+        _hasApplication = true;
+        _isLoading = false;
+      });
+    } on DioException catch (e) {
+      if (!mounted) return;
+
+      if (e.response?.statusCode == 404) {
+        setState(() {
+          _doctorProfile = null;
+          _hasApplication = false;
+          _isLoading = false;
+        });
+        return;
+      }
+
+      setState(() {
+        _loadError = AppLocalizations.of(context)!.applicationStatusLoadFailed;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _loadError = AppLocalizations.of(context)!.applicationStatusLoadFailed;
+        _isLoading = false;
+      });
+    }
   }
 
   String? _validateSpecialization(String? value, AppLocalizations l10n) {
@@ -79,32 +132,46 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
 
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+    setState(() => _isSubmitting = true);
 
     try {
-      await ref.read(profileRepositoryProvider).createDoctorProfile(
+      final response = await ref
+          .read(profileRepositoryProvider)
+          .createDoctorProfile(
             specialization: _specializationController.text.trim(),
             licenseNumber: _licenseController.text.trim(),
             qualification: _qualificationController.text.trim(),
             yearsOfExperience:
-                int.tryParse(_experienceController.text.trim()) ?? 0,
+                int.tryParse(_experienceController.text.trim()),
             clinicAddress: _clinicAddressController.text.trim(),
           );
 
       if (!mounted) return;
 
+      // Prefer the response from creation, then refresh from Doctors/me.
+      Map<String, dynamic> profile = response;
+
+      try {
+        profile = await ref
+            .read(profileRepositoryProvider)
+            .getMyDoctorProfile();
+      } catch (_) {
+        // Keep the successful creation response if refreshing fails.
+      }
+
+      if (!mounted) return;
+
       setState(() {
-        _isLoading = false;
-        _isSubmitted = true;
+        _doctorProfile = profile;
+        _hasApplication = true;
+        _isSubmitting = false;
       });
     } on DioException catch (e) {
       if (!mounted) return;
 
-      setState(() => _isLoading = false);
+      setState(() => _isSubmitting = false);
 
-      final statusCode = e.response?.statusCode;
-
-      final message = switch (statusCode) {
+      final message = switch (e.response?.statusCode) {
         400 => l10n.applicationInvalidData,
         401 || 403 => l10n.applicationUnauthorized,
         409 => l10n.applicationAlreadyExists,
@@ -114,10 +181,15 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
+
+      // A 409 may mean an application already exists.
+      if (e.response?.statusCode == 409) {
+        await _loadDoctorApplication();
+      }
     } catch (_) {
       if (!mounted) return;
 
-      setState(() => _isLoading = false);
+      setState(() => _isSubmitting = false);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.applicationFailed)),
@@ -158,40 +230,219 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
     );
   }
 
-  Widget _buildSuccessView(AppLocalizations l10n) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.check_circle_outline,
-              color: Colors.green,
-              size: 90,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              l10n.applicationSubmitted,
-              style: Theme.of(context).textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.applicationSubmittedMessage,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 28),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.backToProfile),
-              ),
-            ),
-          ],
+  Widget _buildApplicationStatus(AppLocalizations l10n) {
+    final status = int.tryParse(
+      _doctorProfile?['applicationStatus']?.toString() ?? '',
+    );
+
+    final String statusText;
+    final String description;
+    final IconData statusIcon;
+    final Color statusColor;
+
+    switch (status) {
+      case 1:
+        statusText = l10n.doctorApplicationPending;
+        description = l10n.doctorApplicationPendingDescription;
+        statusIcon = Icons.hourglass_top_rounded;
+        statusColor = Colors.orange;
+        break;
+      case 2:
+        statusText = l10n.doctorApplicationApproved;
+        description = l10n.doctorApplicationApprovedDescription;
+        statusIcon = Icons.check_circle_outline_rounded;
+        statusColor = Colors.green;
+        break;
+      case 3:
+        statusText = l10n.doctorApplicationRejected;
+        description = l10n.doctorApplicationRejectedDescription;
+        statusIcon = Icons.cancel_outlined;
+        statusColor = Colors.red;
+        break;
+      default:
+        statusText = l10n.doctorApplicationUnknown;
+        description = l10n.doctorApplicationUnknownDescription;
+        statusIcon = Icons.help_outline_rounded;
+        statusColor = Colors.grey;
+    }
+
+    final profile = _doctorProfile ?? {};
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const SizedBox(height: 12),
+        Icon(statusIcon, size: 76, color: statusColor),
+        const SizedBox(height: 18),
+        Text(
+          l10n.doctorApplicationStatus,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: statusColor.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: statusColor.withValues(alpha: 0.35),
+            ),
+          ),
+          child: Column(
+            children: [
+              Text(
+                statusText,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: statusColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 28),
+        Text(
+          l10n.doctorApplicationDetails,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 12),
+        _buildDetailTile(
+          icon: Icons.medical_services_outlined,
+          title: l10n.specialization,
+          value: profile['specialization']?.toString(),
+        ),
+        _buildDetailTile(
+          icon: Icons.badge_outlined,
+          title: l10n.licenseNumber,
+          value: profile['licenseNumber']?.toString(),
+        ),
+        _buildDetailTile(
+          icon: Icons.school_outlined,
+          title: l10n.qualification,
+          value: profile['qualification']?.toString(),
+        ),
+        _buildDetailTile(
+          icon: Icons.work_outline,
+          title: l10n.yearsOfExperience,
+          value: profile['yearsOfExperience']?.toString(),
+        ),
+        _buildDetailTile(
+          icon: Icons.location_on_outlined,
+          title: l10n.clinicAddress,
+          value: profile['clinicAddress']?.toString(),
+        ),
+        const SizedBox(height: 20),
+        OutlinedButton.icon(
+          onPressed: _loadDoctorApplication,
+          icon: const Icon(Icons.refresh),
+          label: Text(l10n.refreshApplicationStatus),
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.backToProfile),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailTile({
+    required IconData icon,
+    required String title,
+    String? value,
+  }) {
+    if (value == null || value.trim().isEmpty) return const SizedBox.shrink();
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(value),
+    );
+  }
+
+  Widget _buildApplicationForm(AppLocalizations l10n) {
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            l10n.doctorApplicationDescription,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 24),
+          _buildTextField(
+            label: l10n.specialization,
+            hint: l10n.specializationHint,
+            controller: _specializationController,
+            validator: _validateSpecialization,
+            maxLength: 150,
+          ),
+          _buildTextField(
+            label: l10n.licenseNumber,
+            hint: l10n.licenseNumberHint,
+            controller: _licenseController,
+            validator: _validateLicense,
+            maxLength: 100,
+          ),
+          _buildTextField(
+            label: l10n.qualification,
+            hint: l10n.qualificationHint,
+            controller: _qualificationController,
+            maxLength: 200,
+          ),
+          _buildTextField(
+            label: l10n.yearsOfExperience,
+            hint: l10n.yearsOfExperienceHint,
+            controller: _experienceController,
+            keyboardType: TextInputType.number,
+            validator: _validateExperience,
+          ),
+          _buildTextField(
+            label: l10n.clinicAddress,
+            hint: l10n.clinicAddressHint,
+            controller: _clinicAddressController,
+            maxLines: 2,
+            maxLength: 500,
+          ),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline),
+                const SizedBox(width: 10),
+                Expanded(child: Text(l10n.applicationNote)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            height: 52,
+            child: FilledButton(
+              onPressed: _isSubmitting ? null : _submitApplication,
+              child: _isSubmitting
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(l10n.submitApplication),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -200,105 +451,44 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    Widget body;
+
+    if (_isLoading) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (_loadError != null) {
+      body = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 48),
+              const SizedBox(height: 12),
+              Text(
+                _loadError!,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _loadDoctorApplication,
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.retry),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else if (_hasApplication) {
+      body = _buildApplicationStatus(l10n);
+    } else {
+      body = _buildApplicationForm(l10n);
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.doctorApplication),
       ),
-      body: _isSubmitted
-          ? _buildSuccessView(l10n)
-          : SafeArea(
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  padding: const EdgeInsets.all(20),
-                  children: [
-                    Text(
-                      l10n.doctorApplicationDescription,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 24),
-
-                    _buildTextField(
-                      label: l10n.specialization,
-                      hint: l10n.specializationHint,
-                      controller: _specializationController,
-                      validator: _validateSpecialization,
-                      maxLength: 150,
-                    ),
-
-                    _buildTextField(
-                      label: l10n.licenseNumber,
-                      hint: l10n.licenseNumberHint,
-                      controller: _licenseController,
-                      validator: _validateLicense,
-                      maxLength: 100,
-                    ),
-
-                    _buildTextField(
-                      label: l10n.qualification,
-                      hint: l10n.qualificationHint,
-                      controller: _qualificationController,
-                      maxLength: 200,
-                    ),
-
-                    _buildTextField(
-                      label: l10n.yearsOfExperience,
-                      hint: l10n.yearsOfExperienceHint,
-                      controller: _experienceController,
-                      keyboardType: TextInputType.number,
-                      validator: _validateExperience,
-                    ),
-
-                    _buildTextField(
-                      label: l10n.clinicAddress,
-                      hint: l10n.clinicAddressHint,
-                      controller: _clinicAddressController,
-                      maxLines: 2,
-                      maxLength: 500,
-                    ),
-
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(Icons.info_outline),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(l10n.applicationNote),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    SizedBox(
-                      height: 52,
-                      child: FilledButton(
-                        onPressed:
-                            _isLoading ? null : _submitApplication,
-                        child: _isLoading
-                            ? const SizedBox(
-                                height: 22,
-                                width: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(l10n.submitApplication),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+      body: SafeArea(child: body),
     );
   }
 }

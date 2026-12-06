@@ -125,5 +125,20 @@
   "applicationUnauthorized": "ليس لديك صلاحية لتقديم هذا الطلب.",
   "requiredField": "هذا الحقل مطلوب",
   "minimumTwoCharacters": "يجب إدخال حرفين على الأقل",
-  "minimumThreeCharacters": "يجب إدخال 3 أحرف على الأقل"
+  "minimumThreeCharacters": "يجب إدخال 3 أحرف على الأقل",
+  "doctorApplicationStatus": "حالة طلب الطبيب",
+  "doctorApplicationPending": "قيد المراجعة",
+  "doctorApplicationPendingDescription": "طلبك قيد المراجعة من مسؤول النظام. يرجى الانتظار حتى انتهاء المراجعة.",
+  "doctorApplicationApproved": "تمت الموافقة على الطلب",
+  "doctorApplicationApprovedDescription": "تهانينا! تمت الموافقة على طلب انضمامك كطبيب.",
+  "doctorApplicationRejected": "تم رفض الطلب",
+  "doctorApplicationRejectedDescription": "للأسف، تم رفض طلبك. يرجى التواصل مع مسؤول النظام لمعرفة المزيد.",
+  "doctorApplicationUnknown": "حالة غير معروفة",
+  "doctorApplicationUnknownDescription": "تعذر تحديد حالة طلبك.",
+  "doctorApplicationDetails": "تفاصيل الطلب",
+  "refreshApplicationStatus": "تحديث الحالة",
+  "becomeDoctor": "Become a Doctor",
+  "doctorApplication": "Doctor Application",
+  "specialization": "Specialization",
+  "applicationStatusLoadFailed":"applicationStatusLoadFailed"
 }

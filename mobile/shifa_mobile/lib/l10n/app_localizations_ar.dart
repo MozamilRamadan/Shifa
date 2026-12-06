@@ -278,21 +278,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get becomeDoctor => 'التحول إلى طبيب';
+  String get becomeDoctor => 'Become a Doctor';
 
   @override
   String get becomeDoctorSubtitle =>
       'قدّم طلباً للحصول على حساب طبيب واعتماد مؤهلاتك.';
 
   @override
-  String get doctorApplication => 'طلب الانضمام كطبيب';
+  String get doctorApplication => 'Doctor Application';
 
   @override
   String get doctorApplicationDescription =>
       'أكمل البيانات التالية للتقديم كطبيب. سيقوم مسؤول النظام بمراجعة طلبك.';
 
   @override
-  String get specialization => 'التخصص';
+  String get specialization => 'Specialization';
 
   @override
   String get specializationHint => 'مثال: أمراض القلب';
@@ -368,4 +368,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get minimumThreeCharacters => 'يجب إدخال 3 أحرف على الأقل';
+
+  @override
+  String get doctorApplicationStatus => 'حالة طلب الطبيب';
+
+  @override
+  String get doctorApplicationPending => 'قيد المراجعة';
+
+  @override
+  String get doctorApplicationPendingDescription =>
+      'طلبك قيد المراجعة من مسؤول النظام. يرجى الانتظار حتى انتهاء المراجعة.';
+
+  @override
+  String get doctorApplicationApproved => 'تمت الموافقة على الطلب';
+
+  @override
+  String get doctorApplicationApprovedDescription =>
+      'تهانينا! تمت الموافقة على طلب انضمامك كطبيب.';
+
+  @override
+  String get doctorApplicationRejected => 'تم رفض الطلب';
+
+  @override
+  String get doctorApplicationRejectedDescription =>
+      'للأسف، تم رفض طلبك. يرجى التواصل مع مسؤول النظام لمعرفة المزيد.';
+
+  @override
+  String get doctorApplicationUnknown => 'حالة غير معروفة';
+
+  @override
+  String get doctorApplicationUnknownDescription => 'تعذر تحديد حالة طلبك.';
+
+  @override
+  String get doctorApplicationDetails => 'تفاصيل الطلب';
+
+  @override
+  String get refreshApplicationStatus => 'تحديث الحالة';
+
+  @override
+  String get applicationStatusLoadFailed => 'applicationStatusLoadFailed';
 }
