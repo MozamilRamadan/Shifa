@@ -25,4 +25,10 @@ public interface IAdminRepository
     Task<bool> UpdateDoctorApplicationStatusAsync(
         int doctorId,
         DoctorApplicationStatus applicationStatus);
+
+    Task<PagedAdminResponse<AdminPermissionResponse>> GetPermissionsAsync(
+    int pageNumber,
+    int pageSize);
+
+
 }

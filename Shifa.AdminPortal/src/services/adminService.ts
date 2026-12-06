@@ -1,4 +1,3 @@
-
 import api from "./api";
 import type {
   AdminDashboard,
@@ -46,22 +45,17 @@ export const adminService = {
     return response.data;
   },
 
-  export const getPatients = async (
-  pageNumber = 1,
-  pageSize = 10
-): Promise<PagedAdminResponse<AdminPatient>> => {
-  const response = await api.get<PagedAdminResponse<AdminPatient>>(
-    `${ADMIN_ENDPOINT}/patients`,
-    {
-      params: {
-        pageNumber,
-        pageSize,
-      },
-    }
-  );
+  async getPatients(
+    pageNumber = 1,
+    pageSize = 10,
+  ): Promise<PagedAdminResponse<AdminPatient>> {
+    const response = await api.get<PagedAdminResponse<AdminPatient>>(
+      `${ADMIN_ENDPOINT}/patients`,
+      { params: { pageNumber, pageSize } },
+    );
 
-  return response.data;
-},
+    return response.data;
+  },
 
   async updateDoctorApplicationStatus(
     doctorId: number,

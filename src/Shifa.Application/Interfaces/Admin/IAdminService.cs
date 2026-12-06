@@ -38,4 +38,10 @@ public interface IAdminService
         string? action,
         string? entityName,
         int? userId);
+
+    Task<PagedAdminResponse<AdminPermissionResponse>> GetPermissionsAsync(
+    int pageNumber,
+    int pageSize);
+
+
 }

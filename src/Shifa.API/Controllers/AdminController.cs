@@ -46,6 +46,18 @@ public class AdminController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("permissions")]
+    public async Task<IActionResult> GetPermissions(
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
+    {
+        var result = await _adminService.GetPermissionsAsync(
+            pageNumber,
+            pageSize);
+
+        return Ok(result);
+    }
+
     [HttpGet("audit-logs")]
     public async Task<IActionResult> GetAuditLogs(
         [FromQuery] int pageNumber = 1,
@@ -63,6 +75,18 @@ public class AdminController : ControllerBase
 
         return Ok(result);
     }
+
+    [HttpGet("doctors")]
+    public async Task<IActionResult> GetDoctors(
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
+    {
+        var result = await _adminService.GetDoctorsAsync(
+            pageNumber, pageSize);
+
+        return Ok(result);
+    }
+
 
     [HttpPut("users/{userId:int}/status")]
     public async Task<IActionResult> UpdateUserStatus(
@@ -86,16 +110,6 @@ public class AdminController : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("doctors")]
-    public async Task<IActionResult> GetDoctors(
-        [FromQuery] int pageNumber = 1,
-        [FromQuery] int pageSize = 10)
-    {
-        var result = await _adminService.GetDoctorsAsync(
-            pageNumber, pageSize);
-
-        return Ok(result);
-    }
 
     [HttpPut("doctors/{doctorId:int}/application-status")]
     public async Task<IActionResult> UpdateDoctorApplicationStatusAsync(

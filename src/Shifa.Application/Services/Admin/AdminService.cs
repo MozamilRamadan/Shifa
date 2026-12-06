@@ -51,6 +51,17 @@ public class AdminService : IAdminService
         return await _adminRepository.GetPatientsAsync(pageNumber, pageSize);
     }
 
+    public async Task<PagedAdminResponse<AdminPermissionResponse>> GetPermissionsAsync(
+    int pageNumber,
+    int pageSize)
+    {
+        ValidatePagination(pageNumber, pageSize);
+
+        return await _adminRepository.GetPermissionsAsync(
+            pageNumber,
+            pageSize);
+    }
+
     public async Task<PagedAdminResponse<AuditLogResponse>> GetAuditLogsAsync(
         int pageNumber,
         int pageSize,
@@ -170,4 +181,7 @@ public class AdminService : IAdminService
         if (pageSize < 1 || pageSize > 100)
             throw new ArgumentException("Page size must be between 1 and 100.");
     }
+
+
+
 }

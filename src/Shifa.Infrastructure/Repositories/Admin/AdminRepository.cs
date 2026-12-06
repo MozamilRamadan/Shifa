@@ -255,4 +255,55 @@ public class AdminRepository : IAdminRepository
             TotalCount = totalCount
         };
     }
+
+    public async Task<PagedAdminResponse<AdminPermissionResponse>> GetPermissionsAsync(
+    int pageNumber,
+    int pageSize)
+    {
+        var query =
+            from permission in _context.PermissionRequests.AsNoTracking()
+            join doctor in _context.Doctors.AsNoTracking()
+                on permission.DoctorId equals doctor.Id
+            join doctorUser in _context.Users.AsNoTracking()
+                on doctor.UserId equals doctorUser.Id
+            join patient in _context.Patients.AsNoTracking()
+                on permission.PatientId equals patient.Id
+            join patientUser in _context.Users.AsNoTracking()
+                on patient.UserId equals patientUser.Id
+            orderby permission.CreatedAt descending
+            select new AdminPermissionResponse
+            {
+                PermissionId = permission.Id,
+
+                DoctorId = doctor.Id,
+                DoctorName = doctorUser.FirstName + " " + doctorUser.LastName,
+                DoctorEmail = doctorUser.Email ?? string.Empty,
+
+                PatientId = patient.Id,
+                PatientName = patientUser.FirstName + " " + patientUser.LastName,
+                PatientEmail = patientUser.Email ?? string.Empty,
+
+                Reason = permission.Reason,
+                Status = permission.Status.ToString(),
+
+                CreatedAt = permission.CreatedAt,
+                ExpiresAt = permission.ExpiresAt,
+                RespondedAt = permission.RespondedAt
+            };
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedAdminResponse<AdminPermissionResponse>
+        {
+            Items = items,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
 }
