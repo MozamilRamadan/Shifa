@@ -16,4 +16,8 @@ public interface IDoctorService
         int pageNumber,
         int pageSize);
 
+    Task<DoctorProfileResponse> UpdateMyProfileAsync(
+    int userId,
+    UpdateDoctorProfileRequest request);
+
 }

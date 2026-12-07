@@ -73,4 +73,20 @@ public class DoctorsController : ControllerBase
             nameof(GetMyProfile),
             profile);
     }
+
+    [Authorize(Roles = "Doctor")]
+    [HttpPut("me")]
+    public async Task<IActionResult> UpdateMyProfile(
+    [FromBody] UpdateDoctorProfileRequest request)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdValue, out var userId))
+            return Unauthorized();
+
+        var profile = await _doctorService.UpdateMyProfileAsync(userId, request);
+
+        return Ok(profile);
+    }
+
 }

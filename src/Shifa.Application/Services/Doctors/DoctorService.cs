@@ -64,4 +64,30 @@ public class DoctorService : IDoctorService
             pageSize);
     }
 
+    public async Task<DoctorProfileResponse> UpdateMyProfileAsync(
+    int userId,
+    UpdateDoctorProfileRequest request)
+    {
+        var existingProfile = await _repository.GetByUserIdAsync(userId);
+
+        if (existingProfile is null)
+            throw new KeyNotFoundException("Doctor profile not found.");
+
+        if (!string.Equals(
+                existingProfile.LicenseNumber,
+                request.LicenseNumber,
+                StringComparison.OrdinalIgnoreCase) &&
+            await _repository.LicenseNumberExistsAsync(request.LicenseNumber))
+        {
+            throw new ConflictException("License number already exists.");
+        }
+
+        var updatedProfile = await _repository.UpdateAsync(userId, request);
+
+        return updatedProfile ?? throw new InvalidOperationException(
+            "Failed to update doctor profile.");
+    }
+
+
+
 }

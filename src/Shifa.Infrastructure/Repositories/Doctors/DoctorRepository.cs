@@ -128,4 +128,25 @@ public class DoctorRepository : IDoctorRepository
         };
     }
 
+    public async Task<DoctorProfileResponse?> UpdateAsync(
+    int userId,
+    UpdateDoctorProfileRequest request)
+    {
+        var doctor = await _context.Doctors
+            .FirstOrDefaultAsync(d => d.UserId == userId);
+
+        if (doctor is null)
+            return null;
+
+        doctor.Specialization = request.Specialization;
+        doctor.LicenseNumber = request.LicenseNumber;
+        doctor.Qualification = request.Qualification;
+        doctor.YearsOfExperience = request.YearsOfExperience;
+        doctor.ClinicAddress = request.ClinicAddress;
+
+        await _context.SaveChangesAsync();
+
+        return await GetByUserIdAsync(userId);
+    }
+
 }
