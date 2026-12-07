@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../core/errors/api_error_handler.dart';
-import '../auth/presentation/auth_controller.dart';
-import 'data/profile_providers.dart';
+import '../../auth/presentation/auth_controller.dart';
+import '../data/profile_providers.dart';
 import 'edit_patient_profile_screen.dart';
 
 class PatientProfileScreen extends ConsumerStatefulWidget {

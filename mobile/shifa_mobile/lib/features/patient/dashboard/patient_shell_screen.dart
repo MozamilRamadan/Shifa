@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../records/patient_records_screen.dart';
 import '../appointments/patient_appointments_screen.dart';
 import '../dashboard/patient_dashboard_screen.dart';
-import '../../profile/patient_profile_screen.dart';
+import '../../profile/patient/patient_profile_screen.dart';
 
 class PatientShellScreen extends ConsumerStatefulWidget {
   const PatientShellScreen({super.key});

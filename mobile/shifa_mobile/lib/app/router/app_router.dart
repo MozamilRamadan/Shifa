@@ -18,7 +18,8 @@ import '../../features/doctor/patients/doctor_patients_screen.dart';
 import '../../features/doctor/records/doctor_records_screen.dart';
 import '../../features/doctor/appointments/doctor_appointments_screen.dart';
 import '../../features/doctor/permissions/doctor_permissions_screen.dart';
-import '../../features/profile/doctor_profile_screen.dart';
+import '../../features/profile/doctor/doctor_profile_screen.dart';
+import '../../features/profile/patient/patient_profile_screen.dart';
 import '../../features/profile/become_doctor_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
