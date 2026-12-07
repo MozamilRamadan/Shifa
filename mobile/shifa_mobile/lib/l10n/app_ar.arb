@@ -28,7 +28,6 @@
   "revoke": "سحب الصلاحية",
   "myPatients": "مرضاي",
   "failedToLoadPatients": "فشل تحميل المرضى",
-  "retry": "إعادة المحاولة",
   "noApprovedPatients": "لا يوجد مرضى معتمدون حتى الآن",
   "previous": "السابق",
   "next": "التالي",
@@ -52,7 +51,6 @@
   "myAppointments": "مواعيدي",
   "failedToLoadAppointments": "فشل تحميل المواعيد",
   "noAppointments": "لا توجد مواعيد",
-  "pending": "قيد الانتظار",
   "confirmed": "مؤكد",
   "completed": "مكتمل",
   "cancelled": "ملغي",
@@ -137,8 +135,5 @@
   "doctorApplicationUnknownDescription": "تعذر تحديد حالة طلبك.",
   "doctorApplicationDetails": "تفاصيل الطلب",
   "refreshApplicationStatus": "تحديث الحالة",
-  "becomeDoctor": "Become a Doctor",
-  "doctorApplication": "Doctor Application",
-  "specialization": "Specialization",
-  "applicationStatusLoadFailed":"applicationStatusLoadFailed"
+  "applicationStatusLoadFailed": "تعذر تحميل حالة طلب الطبيب. يرجى المحاولة مرة أخرى."
 }

@@ -278,21 +278,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get becomeDoctor => 'Become a Doctor';
+  String get becomeDoctor => 'التحول إلى طبيب';
 
   @override
   String get becomeDoctorSubtitle =>
       'قدّم طلباً للحصول على حساب طبيب واعتماد مؤهلاتك.';
 
   @override
-  String get doctorApplication => 'Doctor Application';
+  String get doctorApplication => 'طلب الانضمام كطبيب';
 
   @override
   String get doctorApplicationDescription =>
       'أكمل البيانات التالية للتقديم كطبيب. سيقوم مسؤول النظام بمراجعة طلبك.';
 
   @override
-  String get specialization => 'Specialization';
+  String get specialization => 'التخصص';
 
   @override
   String get specializationHint => 'مثال: أمراض القلب';
@@ -406,5 +406,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get refreshApplicationStatus => 'تحديث الحالة';
 
   @override
-  String get applicationStatusLoadFailed => 'applicationStatusLoadFailed';
+  String get applicationStatusLoadFailed =>
+      'تعذر تحميل حالة طلب الطبيب. يرجى المحاولة مرة أخرى.';
 }

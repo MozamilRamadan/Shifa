@@ -410,5 +410,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshApplicationStatus => 'Refresh Status';
 
   @override
-  String get applicationStatusLoadFailed => 'applicationStatusLoadFailed';
+  String get applicationStatusLoadFailed =>
+      'Failed to load your doctor application status. Please try again.';
 }

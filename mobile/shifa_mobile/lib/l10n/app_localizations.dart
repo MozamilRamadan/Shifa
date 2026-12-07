@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @applicationStatusLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'applicationStatusLoadFailed'**
+  /// **'Failed to load your doctor application status. Please try again.'**
   String get applicationStatusLoadFailed;
 }
 

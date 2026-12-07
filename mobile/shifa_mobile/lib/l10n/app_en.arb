@@ -28,7 +28,6 @@
   "revoke": "Revoke",
   "myPatients": "My Patients",
   "failedToLoadPatients": "Failed to load patients",
-  "retry": "Retry",
   "noApprovedPatients": "No approved patients yet",
   "previous": "Previous",
   "next": "Next",
@@ -136,9 +135,6 @@
   "doctorApplicationUnknownDescription": "We could not determine your application status.",
   "doctorApplicationDetails": "Application Details",
   "refreshApplicationStatus": "Refresh Status",
-  "becomeDoctor": "Become a Doctor",
-  "doctorApplication": "Doctor Application",
-  "specialization": "Specialization",
-  "applicationStatusLoadFailed":"applicationStatusLoadFailed"
+  "applicationStatusLoadFailed": "Failed to load your doctor application status. Please try again."
 
 }
