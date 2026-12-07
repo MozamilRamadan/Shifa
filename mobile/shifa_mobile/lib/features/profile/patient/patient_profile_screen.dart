@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/errors/api_error_handler.dart';
 import '../auth/presentation/auth_controller.dart';
 import 'data/profile_providers.dart';
+import 'edit_patient_profile_screen.dart';
 
 class PatientProfileScreen extends ConsumerStatefulWidget {
   const PatientProfileScreen({super.key});
@@ -30,6 +31,23 @@ class _PatientProfileScreenState
   static const Color _primary = Color(0xFF123B56);
   static const Color _secondary = Color(0xFF16A6A0);
   static const Color _background = Color(0xFFF5F8FA);
+
+  Future<void> _editProfile() async {
+  final profile = await ref
+      .read(profileRepositoryProvider)
+      .getMyPatientProfile();
+
+  if (!mounted) return;
+
+  final updated = await context.push<bool>(
+    '/patient-edit-profile',
+    extra: profile,
+  );
+
+  if (updated == true && mounted) {
+    await _loadProfile();
+  }
+}
 
   @override
   void initState() {

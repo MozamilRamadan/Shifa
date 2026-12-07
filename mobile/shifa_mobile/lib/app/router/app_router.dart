@@ -4,7 +4,7 @@ import 'package:shifa_mobile/features/profile/presentation/change_password_scree
 
 import '../../features/doctor/records/doctor_record_details_screen.dart';
 import '../../features/patient/dashboard/patient_shell_screen.dart';
-import '../../features/profile/patient_profile_screen.dart';
+import '../../features/profile/patient/edit_patient_profile_screen.dart';
 import '../../features/patient/records/patient_records_screen.dart';
 import '../../features/patient/appointments/patient_appointments_screen.dart';
 import '../../features/patient/doctors/patient_doctors_screen.dart';
@@ -145,6 +145,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'patient-become-doctor',
         builder: (context, state) => const BecomeDoctorScreen(),
       ),
+      GoRoute(
+  path: '/patient-edit-profile',
+  builder: (context, state) => EditPatientProfileScreen(
+    profile: state.extra as Map<String, dynamic>,
+  ),
+),
     ],
   );
 

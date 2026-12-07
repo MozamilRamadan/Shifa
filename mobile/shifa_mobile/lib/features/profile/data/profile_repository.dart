@@ -66,4 +66,27 @@ class ProfileRepository {
     return Map<String, dynamic>.from(response.data);
   }
 
+Future<Map<String, dynamic>> updateMyPatientProfile({
+  String? dateOfBirth,
+  String? gender,
+  String? bloodType,
+  String? address,
+  String? emergencyContactName,
+  String? emergencyContactPhone,
+}) async {
+  final response = await _dio.put(
+    'Patients/me',
+    data: {
+      'dateOfBirth': dateOfBirth,
+      'gender': gender,
+      'bloodType': bloodType,
+      'address': address,
+      'emergencyContactName': emergencyContactName,
+      'emergencyContactPhone': emergencyContactPhone,
+    },
+  );
+
+  return Map<String, dynamic>.from(response.data);
+}
+
 }
