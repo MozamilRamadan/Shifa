@@ -27,9 +27,15 @@ class _DoctorProfileScreenState
   bool _loading = false;
   bool _initialized = false;
 
-  static const Color _primary = Color(0xFF123B56);
-  static const Color _secondary = Color(0xFF16A6A0);
-  static const Color _background = Color(0xFFF5F8FA);
+  ThemeData get _theme => Theme.of(context);
+  ColorScheme get _scheme => _theme.colorScheme;
+
+  Color get _primary => _scheme.primary;
+  Color get _secondary => _scheme.secondary;
+  Color get _background => _theme.scaffoldBackgroundColor;
+  Color get _surface => _scheme.surface;
+  Color get _text => _scheme.onSurface;
+  Color get _muted => _scheme.onSurfaceVariant;
 
   @override
   void initState() {
@@ -55,8 +61,10 @@ class _DoctorProfileScreenState
       if (!mounted) return;
 
       _doctorId = int.tryParse(profile['doctorId'].toString());
+
       _firstNameController.text =
           profile['firstName']?.toString() ?? '';
+
       _lastNameController.text =
           profile['lastName']?.toString() ?? '';
 
@@ -65,7 +73,9 @@ class _DoctorProfileScreenState
       if (!mounted) return;
       _showMessage(ApiErrorHandler.getMessage(e));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -82,12 +92,16 @@ class _DoctorProfileScreenState
 
       if (!mounted) return;
 
-      _showMessage(AppLocalizations.of(context)!.profileUpdated);
+      _showMessage(
+        AppLocalizations.of(context)!.profileUpdated,
+      );
     } catch (e) {
       if (!mounted) return;
       _showMessage(ApiErrorHandler.getMessage(e));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -96,7 +110,9 @@ class _DoctorProfileScreenState
       await ref.read(authControllerProvider.notifier).logout();
     } catch (_) {}
 
-    if (mounted) context.go('/login');
+    if (mounted) {
+      context.go('/login');
+    }
   }
 
   Future<void> _copyDoctorId() async {
@@ -107,25 +123,35 @@ class _DoctorProfileScreenState
     );
 
     if (!mounted) return;
+
     _showMessage('Doctor ID copied');
   }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(content: Text(message)),
+      );
   }
 
   Widget _sectionTitle(String title, IconData icon) {
     return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 12),
+      padding: const EdgeInsets.only(
+        top: 24,
+        bottom: 12,
+      ),
       child: Row(
         children: [
-          Icon(icon, color: _secondary, size: 21),
+          Icon(
+            icon,
+            color: _secondary,
+            size: 21,
+          ),
           const SizedBox(width: 9),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               color: _primary,
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -146,9 +172,11 @@ class _DoctorProfileScreenState
       child: TextFormField(
         controller: controller,
         textCapitalization: TextCapitalization.words,
+        style: TextStyle(color: _text),
         decoration: InputDecoration(
           labelText: label,
-          prefixIcon: const Icon(
+          labelStyle: TextStyle(color: _muted),
+          prefixIcon: Icon(
             Icons.person_outline,
             color: _secondary,
           ),
@@ -164,8 +192,21 @@ class _DoctorProfileScreenState
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
+            borderSide: BorderSide(
               color: _secondary,
+              width: 1.5,
+            ),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(
+              color: _scheme.error,
+            ),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(
+              color: _scheme.error,
               width: 1.5,
             ),
           ),
@@ -179,36 +220,46 @@ class _DoctorProfileScreenState
     required IconData icon,
     required String title,
     required VoidCallback onTap,
-    Color iconColor = _primary,
+    Color? iconColor,
     bool danger = false,
   }) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 5,
-      ),
-      leading: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: iconColor.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(13),
+    final effectiveIconColor = iconColor ?? _secondary;
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 5,
         ),
-        child: Icon(icon, color: iconColor),
-      ),
-      title: Text(
-        title,
-        style: TextStyle(
-          color: danger ? Colors.red : _primary,
-          fontWeight: FontWeight.w600,
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: effectiveIconColor.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(
+            icon,
+            color: effectiveIconColor,
+          ),
         ),
+        title: Text(
+          title,
+          style: TextStyle(
+            color: danger ? _scheme.error : _text,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        trailing: Icon(
+          Icons.arrow_forward_ios,
+          size: 16,
+          color: _muted,
+        ),
+        onTap: onTap,
       ),
-      trailing: const Icon(
-        Icons.arrow_forward_ios,
-        size: 16,
-        color: Colors.grey,
-      ),
-      onTap: onTap,
     );
   }
 
@@ -216,14 +267,18 @@ class _DoctorProfileScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    final fullName =
+        '${_firstNameController.text} ${_lastNameController.text}'
+            .trim();
+
     return Scaffold(
       backgroundColor: _background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: _surface,
         elevation: 0,
         title: Text(
           l10n.profile,
-          style: const TextStyle(
+          style: TextStyle(
             color: _primary,
             fontWeight: FontWeight.bold,
           ),
@@ -232,7 +287,7 @@ class _DoctorProfileScreenState
           IconButton(
             tooltip: l10n.logout,
             onPressed: _logout,
-            icon: const Icon(
+            icon: Icon(
               Icons.logout_rounded,
               color: _primary,
             ),
@@ -241,7 +296,11 @@ class _DoctorProfileScreenState
         ],
       ),
       body: _loading && !_initialized
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(
+              child: CircularProgressIndicator(
+                color: _primary,
+              ),
+            )
           : !_initialized
               ? Center(
                   child: ElevatedButton(
@@ -263,15 +322,17 @@ class _DoctorProfileScreenState
                             crossAxisAlignment:
                                 CrossAxisAlignment.stretch,
                             children: [
-                              // Doctor header
+                              // Doctor Header
                               Container(
                                 padding: const EdgeInsets.all(24),
                                 decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
+                                  gradient: LinearGradient(
                                     colors: [
                                       _primary,
-                                      Color(0xFF1C6478),
+                                      _primary.withValues(alpha: 0.82),
                                     ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
                                   ),
                                   borderRadius:
                                       BorderRadius.circular(22),
@@ -283,13 +344,14 @@ class _DoctorProfileScreenState
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: Colors.white70,
+                                          color: _scheme.onPrimary
+                                              .withValues(alpha: 0.7),
                                           width: 2,
                                         ),
                                       ),
-                                      child: const CircleAvatar(
+                                      child: CircleAvatar(
                                         radius: 43,
-                                        backgroundColor: Colors.white,
+                                        backgroundColor: _surface,
                                         child: Icon(
                                           Icons.medical_services_rounded,
                                           size: 45,
@@ -299,20 +361,22 @@ class _DoctorProfileScreenState
                                     ),
                                     const SizedBox(height: 14),
                                     Text(
-                                      '${_firstNameController.text} '
-                                      '${_lastNameController.text}',
+                                      fullName.isEmpty
+                                          ? 'Doctor'
+                                          : fullName,
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 21,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.white,
+                                        color: _scheme.onPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 5),
-                                    const Text(
+                                    Text(
                                       'Doctor Account',
                                       style: TextStyle(
-                                        color: Colors.white70,
+                                        color: _scheme.onPrimary
+                                            .withValues(alpha: 0.75),
                                         fontSize: 14,
                                       ),
                                     ),
@@ -326,7 +390,7 @@ class _DoctorProfileScreenState
                                 Container(
                                   padding: const EdgeInsets.all(18),
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    color: _surface,
                                     borderRadius:
                                         BorderRadius.circular(18),
                                   ),
@@ -342,7 +406,7 @@ class _DoctorProfileScreenState
                                           borderRadius:
                                               BorderRadius.circular(12),
                                         ),
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.badge_outlined,
                                           color: _secondary,
                                         ),
@@ -353,17 +417,17 @@ class _DoctorProfileScreenState
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            const Text(
+                                            Text(
                                               'Doctor ID',
                                               style: TextStyle(
-                                                color: Colors.grey,
+                                                color: _muted,
                                                 fontSize: 12,
                                               ),
                                             ),
                                             const SizedBox(height: 4),
                                             SelectableText(
                                               _doctorId.toString(),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 20,
                                                 fontWeight:
                                                     FontWeight.bold,
@@ -377,7 +441,7 @@ class _DoctorProfileScreenState
                                       IconButton(
                                         tooltip: 'Copy ID',
                                         onPressed: _copyDoctorId,
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.copy_rounded,
                                           color: _secondary,
                                         ),
@@ -387,7 +451,7 @@ class _DoctorProfileScreenState
                                 ),
                               ],
 
-                              // Personal information
+                              // Professional Information
                               _sectionTitle(
                                 'Professional Information',
                                 Icons.person_outline,
@@ -396,7 +460,7 @@ class _DoctorProfileScreenState
                               Container(
                                 padding: const EdgeInsets.all(18),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: _surface,
                                   borderRadius:
                                       BorderRadius.circular(18),
                                 ),
@@ -428,20 +492,22 @@ class _DoctorProfileScreenState
                                             _loading ? null : _saveProfile,
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: _secondary,
-                                          foregroundColor: Colors.white,
+                                          foregroundColor:
+                                              _scheme.onSecondary,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadius.circular(13),
                                           ),
                                         ),
                                         child: _loading
-                                            ? const SizedBox(
+                                            ? SizedBox(
                                                 width: 21,
                                                 height: 21,
                                                 child:
                                                     CircularProgressIndicator(
                                                   strokeWidth: 2,
-                                                  color: Colors.white,
+                                                  color:
+                                                      _scheme.onSecondary,
                                                 ),
                                               )
                                             : Text(l10n.saveChanges),
@@ -451,7 +517,7 @@ class _DoctorProfileScreenState
                                 ),
                               ),
 
-                              // Account settings
+                              // Account Settings
                               _sectionTitle(
                                 'Account Settings',
                                 Icons.settings_outlined,
@@ -459,7 +525,7 @@ class _DoctorProfileScreenState
 
                               Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: _surface,
                                   borderRadius:
                                       BorderRadius.circular(18),
                                 ),
@@ -478,14 +544,14 @@ class _DoctorProfileScreenState
                               // Logout
                               Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: _surface,
                                   borderRadius:
                                       BorderRadius.circular(18),
                                 ),
                                 child: _actionTile(
                                   icon: Icons.logout_rounded,
                                   title: l10n.logout,
-                                  iconColor: Colors.red,
+                                  iconColor: _scheme.error,
                                   danger: true,
                                   onTap: _logout,
                                 ),
@@ -493,11 +559,11 @@ class _DoctorProfileScreenState
 
                               const SizedBox(height: 30),
 
-                              const Center(
+                              Center(
                                 child: Text(
                                   'Shifa • Smart Healthcare',
                                   style: TextStyle(
-                                    color: Colors.grey,
+                                    color: _muted,
                                     fontSize: 12,
                                   ),
                                 ),
