@@ -46,11 +46,11 @@ class ProfileRepository {
   }
 
   Future<Map<String, dynamic>> createDoctorProfile({
-  required String specialization,
-  required String licenseNumber,
-  String? qualification,
-  int? yearsOfExperience,
-  String? clinicAddress,
+    required String specialization,
+    required String licenseNumber,
+    String? qualification,
+    int? yearsOfExperience,
+    String? clinicAddress,
   }) async {
     final response = await _dio.post(
       'Doctors/profile',
@@ -66,23 +66,44 @@ class ProfileRepository {
     return Map<String, dynamic>.from(response.data);
   }
 
-Future<Map<String, dynamic>> updateMyPatientProfile({
-  String? dateOfBirth,
-  String? gender,
-  String? bloodType,
-  String? address,
-  String? emergencyContactName,
-  String? emergencyContactPhone,
+  Future<Map<String, dynamic>> updateMyPatientProfile({
+    String? dateOfBirth,
+    String? gender,
+    String? bloodType,
+    String? address,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+  }) async {
+    final response = await _dio.put(
+      'Patients/me',
+      data: {
+        'dateOfBirth': dateOfBirth,
+        'gender': gender,
+        'bloodType': bloodType,
+        'address': address,
+        'emergencyContactName': emergencyContactName,
+        'emergencyContactPhone': emergencyContactPhone,
+      },
+    );
+
+    return Map<String, dynamic>.from(response.data);
+  }
+
+Future<Map<String, dynamic>> updateMyDoctorProfile({
+  required String specialization,
+  required String licenseNumber,
+  String? qualification,
+  int? yearsOfExperience,
+  String? clinicAddress,
 }) async {
   final response = await _dio.put(
-    'Patients/me',
+    'Doctors/me',
     data: {
-      'dateOfBirth': dateOfBirth,
-      'gender': gender,
-      'bloodType': bloodType,
-      'address': address,
-      'emergencyContactName': emergencyContactName,
-      'emergencyContactPhone': emergencyContactPhone,
+      'specialization': specialization,
+      'licenseNumber': licenseNumber,
+      'qualification': qualification,
+      'yearsOfExperience': yearsOfExperience,
+      'clinicAddress': clinicAddress,
     },
   );
 

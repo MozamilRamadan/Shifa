@@ -21,6 +21,7 @@ import '../../features/doctor/permissions/doctor_permissions_screen.dart';
 import '../../features/profile/doctor/doctor_profile_screen.dart';
 import '../../features/profile/patient/patient_profile_screen.dart';
 import '../../features/profile/become_doctor_screen.dart';
+import '../../features/profile/doctor/edit_doctor_profile_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -147,11 +148,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const BecomeDoctorScreen(),
       ),
       GoRoute(
-  path: '/patient-edit-profile',
-  builder: (context, state) => EditPatientProfileScreen(
-    profile: state.extra as Map<String, dynamic>,
-  ),
-),
+        path: '/patient-edit-profile',
+        builder: (context, state) => EditPatientProfileScreen(
+          profile: state.extra as Map<String, dynamic>,
+        ),
+      ),
+      GoRoute(
+        path: '/doctor-edit-profile',
+        builder: (context, state) => EditDoctorProfileScreen(
+          profile: state.extra as Map<String, dynamic>,
+        ),
+      ),
     ],
   );
 

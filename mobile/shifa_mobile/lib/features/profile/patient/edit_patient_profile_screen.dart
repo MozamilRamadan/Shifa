@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,10 +9,7 @@ import '../data/profile_providers.dart';
 class EditPatientProfileScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> profile;
 
-  const EditPatientProfileScreen({
-    super.key,
-    required this.profile,
-  });
+  const EditPatientProfileScreen({super.key, required this.profile});
 
   @override
   ConsumerState<EditPatientProfileScreen> createState() =>
@@ -32,6 +28,14 @@ class _EditPatientProfileScreenState
   String? _gender;
   String? _bloodType;
   bool _loading = false;
+      
+    String? _normalizeBloodType(String? value) {
+  const validTypes = [
+    'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-',
+  ];
+
+  return validTypes.contains(value) ? value : null;
+}
 
   @override
   void initState() {
@@ -53,7 +57,7 @@ class _EditPatientProfileScreenState
         : DateTime.tryParse(date);
 
     _gender = widget.profile['gender']?.toString();
-    _bloodType = widget.profile['bloodType']?.toString();
+    _bloodType = _normalizeBloodType(_bloodType);
   }
 
   @override
@@ -85,34 +89,33 @@ class _EditPatientProfileScreenState
     setState(() => _loading = true);
 
     try {
-      await ref.read(profileRepositoryProvider).updateMyPatientProfile(
-        dateOfBirth: _dateOfBirth == null
-            ? null
-            : '${_dateOfBirth!.year.toString().padLeft(4, '0')}-'
-              '${_dateOfBirth!.month.toString().padLeft(2, '0')}-'
-              '${_dateOfBirth!.day.toString().padLeft(2, '0')}',
-        gender: _gender,
-        bloodType: _bloodType,
-        address: _addressController.text.trim(),
-        emergencyContactName: _emergencyNameController.text.trim(),
-        emergencyContactPhone: _emergencyPhoneController.text.trim(),
-      );
+      await ref
+          .read(profileRepositoryProvider)
+          .updateMyPatientProfile(
+            dateOfBirth: _dateOfBirth == null
+                ? null
+                : '${_dateOfBirth!.year.toString().padLeft(4, '0')}-'
+                      '${_dateOfBirth!.month.toString().padLeft(2, '0')}-'
+                      '${_dateOfBirth!.day.toString().padLeft(2, '0')}',
+            gender: _gender,
+            bloodType: _bloodType,
+            address: _addressController.text.trim(),
+            emergencyContactName: _emergencyNameController.text.trim(),
+            emergencyContactPhone: _emergencyPhoneController.text.trim(),
+          );
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profileUpdated),
-        ),
+        SnackBar(content: Text(AppLocalizations.of(context)!.profileUpdated)),
       );
 
       context.pop(true);
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ApiErrorHandler.getMessage(e))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ApiErrorHandler.getMessage(e))));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -151,8 +154,8 @@ class _EditPatientProfileScreenState
                   _dateOfBirth == null
                       ? 'Date of Birth'
                       : '${_dateOfBirth!.year}-'
-                        '${_dateOfBirth!.month.toString().padLeft(2, '0')}-'
-                        '${_dateOfBirth!.day.toString().padLeft(2, '0')}',
+                            '${_dateOfBirth!.month.toString().padLeft(2, '0')}-'
+                            '${_dateOfBirth!.day.toString().padLeft(2, '0')}',
                 ),
               ),
               const SizedBox(height: 16),

@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,8 +9,7 @@ class BecomeDoctorScreen extends ConsumerStatefulWidget {
   const BecomeDoctorScreen({super.key});
 
   @override
-  ConsumerState<BecomeDoctorScreen> createState() =>
-      _BecomeDoctorScreenState();
+  ConsumerState<BecomeDoctorScreen> createState() => _BecomeDoctorScreenState();
 }
 
 class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
@@ -141,8 +139,7 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
             specialization: _specializationController.text.trim(),
             licenseNumber: _licenseController.text.trim(),
             qualification: _qualificationController.text.trim(),
-            yearsOfExperience:
-                int.tryParse(_experienceController.text.trim()),
+            yearsOfExperience: int.tryParse(_experienceController.text.trim()),
             clinicAddress: _clinicAddressController.text.trim(),
           );
 
@@ -178,9 +175,8 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
         _ => l10n.applicationFailed,
       };
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 
       // A 409 may mean an application already exists.
       if (e.response?.statusCode == 409) {
@@ -191,9 +187,8 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
 
       setState(() => _isSubmitting = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.applicationFailed)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.applicationFailed)));
     }
   }
 
@@ -218,14 +213,10 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           alignLabelWithHint: maxLines > 1,
         ),
-        validator: validator == null
-            ? null
-            : (value) => validator(value, l10n),
+        validator: validator == null ? null : (value) => validator(value, l10n),
       ),
     );
   }
@@ -285,25 +276,18 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
           decoration: BoxDecoration(
             color: statusColor.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: statusColor.withValues(alpha: 0.35),
-            ),
+            border: Border.all(color: statusColor.withValues(alpha: 0.35)),
           ),
           child: Column(
             children: [
               Text(
                 statusText,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: statusColor,
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(color: statusColor, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              Text(
-                description,
-                textAlign: TextAlign.center,
-              ),
+              Text(description, textAlign: TextAlign.center),
             ],
           ),
         ),
@@ -464,10 +448,7 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
             children: [
               const Icon(Icons.error_outline, size: 48),
               const SizedBox(height: 12),
-              Text(
-                _loadError!,
-                textAlign: TextAlign.center,
-              ),
+              Text(_loadError!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: _loadDoctorApplication,
@@ -485,9 +466,7 @@ class _BecomeDoctorScreenState extends ConsumerState<BecomeDoctorScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.doctorApplication),
-      ),
+      appBar: AppBar(title: Text(l10n.doctorApplication)),
       body: SafeArea(child: body),
     );
   }
