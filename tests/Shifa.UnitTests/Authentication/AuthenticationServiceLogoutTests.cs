@@ -39,10 +39,13 @@ public class AuthenticationServiceLogoutTests
 
         await using var context = new ShifaDbContext(dbOptions);
 
+        var familyLock = new Mock<IRefreshTokenFamilyLock>();
+
         var service = new AuthenticationService(
             userManager.Object,
             jwtService.Object,
             refreshService.Object,
+            familyLock.Object,
             options,
             context,
             signInManager.Object);
@@ -86,10 +89,13 @@ public class AuthenticationServiceLogoutTests
         context.RefreshTokens.Add(storedToken);
         await context.SaveChangesAsync();
 
+        var familyLock = new Mock<IRefreshTokenFamilyLock>();
+
         var service = new AuthenticationService(
             userManager.Object,
             jwtService.Object,
             refreshService.Object,
+            familyLock.Object,
             options,
             context,
             signInManager.Object);
