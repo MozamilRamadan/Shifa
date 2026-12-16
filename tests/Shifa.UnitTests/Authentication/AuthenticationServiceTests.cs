@@ -28,7 +28,11 @@ public class AuthenticationServiceTests
 
         var jwtService = new Mock<IJwtTokenService>();
         var refreshService = new Mock<IRefreshTokenService>();
-        var signInManager = CreateSignInManager(userManager.Object);
+        var signInManager = new Mock<SignInManager<ApplicationUser>>(
+            userManager.Object,
+            Mock.Of<IHttpContextAccessor>(),
+            Mock.Of<IUserClaimsPrincipalFactory<ApplicationUser>>(),
+            null, null, null, null);
 
         var options = Options.Create(new JwtOptions());
 
@@ -37,11 +41,13 @@ public class AuthenticationServiceTests
             .Options;
 
         await using var context = new ShifaDbContext(dbOptions);
+        var familyLock = new Mock<IRefreshTokenFamilyLock>();
 
         var service = new AuthenticationService(
             userManager.Object,
             jwtService.Object,
             refreshService.Object,
+            familyLock.Object,
             options,
             context,
             signInManager.Object);
@@ -96,11 +102,13 @@ public class AuthenticationServiceTests
             .Options;
 
         await using var context = new ShifaDbContext(dbOptions);
+        var familyLock = new Mock<IRefreshTokenFamilyLock>();
 
         var service = new AuthenticationService(
             userManager.Object,
             jwtService.Object,
             refreshService.Object,
+            familyLock.Object,
             options,
             context,
             signInManager.Object);
