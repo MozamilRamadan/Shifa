@@ -31,6 +31,10 @@ public class AuthenticationServiceLogoutTests
 
         var dbOptions = new DbContextOptionsBuilder<ShifaDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .ConfigureWarnings(w =>
+                w.Ignore(
+                    Microsoft.EntityFrameworkCore.Diagnostics
+                        .InMemoryEventId.TransactionIgnoredWarning))
             .Options;
 
         await using var context = new ShifaDbContext(dbOptions);

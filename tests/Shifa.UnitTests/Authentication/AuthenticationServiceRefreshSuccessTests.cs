@@ -107,6 +107,10 @@ public class AuthenticationServiceRefreshInvalidUserTests
 
         var dbOptions = new DbContextOptionsBuilder<ShifaDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .ConfigureWarnings(w =>
+                w.Ignore(
+                    Microsoft.EntityFrameworkCore.Diagnostics
+                        .InMemoryEventId.TransactionIgnoredWarning))
             .Options;
 
         var context = new ShifaDbContext(dbOptions);

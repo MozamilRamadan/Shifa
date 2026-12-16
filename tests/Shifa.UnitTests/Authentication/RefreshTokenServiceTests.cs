@@ -1,11 +1,13 @@
-using Shifa.Application.Interfaces.Authentication;
+
+using Microsoft.AspNetCore.DataProtection;
 using Shifa.Infrastructure.Authentication;
 
 namespace Shifa.UnitTests.Authentication;
 
 public class RefreshTokenServiceTests
 {
-    private readonly RefreshTokenService _service = new();
+    private readonly RefreshTokenService _service =
+        new(new EphemeralDataProtectionProvider());
 
     [Fact]
     public void GenerateRefreshToken_ShouldReturnValidRandomToken()
@@ -30,5 +32,24 @@ public class RefreshTokenServiceTests
 
         Assert.Equal(hash1, hash2);
         Assert.NotEqual(token, hash1);
+    }
+
+    [Fact]
+    public void ProtectToken_ShouldBeReversible()
+    {
+        var token = _service.GenerateRefreshToken();
+
+        var protectedToken = _service.ProtectToken(token);
+
+        Assert.NotEqual(token, protectedToken);
+        Assert.Equal(token, _service.UnprotectToken(protectedToken));
+    }
+
+    [Fact]
+    public void UnprotectToken_ShouldReturnNull_WhenTokenIsInvalid()
+    {
+        var result = _service.UnprotectToken("invalid-protected-token");
+
+        Assert.Null(result);
     }
 }
