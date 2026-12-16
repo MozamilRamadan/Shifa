@@ -168,6 +168,40 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
     );
   }
 
+
+  int? _calculateAge(dynamic dateOfBirth) {
+    if (dateOfBirth == null) return null;
+
+    final birthDate = DateTime.tryParse(dateOfBirth.toString());
+    if (birthDate == null) return null;
+
+    final today = DateTime.now();
+    var age = today.year - birthDate.year;
+
+    if (today.month < birthDate.month ||
+        (today.month == birthDate.month && today.day < birthDate.day)) {
+      age--;
+    }
+
+    return age;
+  }
+
+  Widget _infoRow(
+    String firstLabel,
+    dynamic firstValue,
+    String secondLabel,
+    dynamic secondValue,
+  ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: _infoItem(firstLabel, firstValue)),
+        const SizedBox(width: 16),
+        Expanded(child: _infoItem(secondLabel, secondValue)),
+      ],
+    );
+  }
+
   Widget _actionTile({
     required IconData icon,
     required String title,
@@ -358,10 +392,15 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           Icons.person_outline,
                         ),
                         _infoCard([
-                          _infoItem('First Name', firstName),
-                          _infoItem('Last Name', lastName),
-                          _infoItem('Date of Birth', patient['dateOfBirth']),
-                          _infoItem('Gender', patient['gender']),
+                          _infoItem('Full Name', fullName),
+                          _infoRow(
+                            'Age',
+                            _calculateAge(patient['dateOfBirth']) == null
+                                ? 'Not provided'
+                                : '${_calculateAge(patient['dateOfBirth'])} years',
+                            'Gender',
+                            patient['gender'],
+                          ),
                           _infoItem('Blood Type', patient['bloodType']),
                           _infoItem('Address', patient['address']),
                         ]),
@@ -372,11 +411,9 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           Icons.emergency_outlined,
                         ),
                         _infoCard([
-                          _infoItem(
+                          _infoRow(
                             'Contact Name',
                             patient['emergencyContactName'],
-                          ),
-                          _infoItem(
                             'Contact Phone',
                             patient['emergencyContactPhone'],
                           ),
