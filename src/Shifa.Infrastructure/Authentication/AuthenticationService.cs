@@ -24,6 +24,7 @@ public class AuthenticationService : IAuthenticationService
         UserManager<ApplicationUser> userManager,
         IJwtTokenService jwtTokenService,
         IRefreshTokenService refreshTokenService,
+        IRefreshTokenFamilyLock refreshTokenFamilyLock,
         IOptions<JwtOptions> jwtOptions,
         ShifaDbContext context,
         SignInManager<ApplicationUser> signInManager)
@@ -414,10 +415,4 @@ public class AuthenticationService : IAuthenticationService
                 .SetProperty(t => t.RevokedAt, revokedAt));
     }
 
-    private async Task AcquireRefreshTokenFamilyLockAsync(
-        Guid familyId)
-    {
-        await _context.Database.ExecuteSqlInterpolatedAsync(
-            $"SELECT pg_advisory_xact_lock(hashtextextended({familyId.ToString()}, 0))");
-    }
 }

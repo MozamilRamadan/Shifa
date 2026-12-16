@@ -1,7 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using Shifa.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 
 namespace Shifa.Infrastructure.Authentication;
 
