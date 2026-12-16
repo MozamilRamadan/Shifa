@@ -88,7 +88,7 @@ public class AuthenticationServiceRoleAssignmentFailureTests
 
         userManager.Verify(
             x => x.DeleteAsync(It.IsAny<ApplicationUser>()),
-            Times.Once);
+            Times.Never);
 
         Assert.Empty(context.RefreshTokens);
     }

@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Http;
@@ -26,7 +28,6 @@ public class AuthenticationServiceLogoutTests
             .Returns("unknown-hash");
 
         var jwtService = new Mock<IJwtTokenService>();
-
         var options = Options.Create(new JwtOptions());
 
         var dbOptions = new DbContextOptionsBuilder<ShifaDbContext>()
@@ -70,18 +71,42 @@ public class AuthenticationServiceLogoutTests
             .Returns("valid-hash");
 
         var jwtService = new Mock<IJwtTokenService>();
-
         var options = Options.Create(new JwtOptions());
 
+        await using var connection = new SqliteConnection(
+            "Data Source=:memory:");
+
+        await connection.OpenAsync();
+
         var dbOptions = new DbContextOptionsBuilder<ShifaDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseSqlite(connection)
             .Options;
 
         await using var context = new ShifaDbContext(dbOptions);
 
+        await context.Database.EnsureCreatedAsync();
+
+        // Create the user first to satisfy the SQLite foreign key.
+        var testUser = new ApplicationUser
+        {
+            Id = 1,
+            UserName = "logout.test",
+            NormalizedUserName = "LOGOUT.TEST",
+            Email = "logout.test@shifa.test",
+            NormalizedEmail = "LOGOUT.TEST@SHIFA.TEST",
+            FirstName = "Logout",
+            LastName = "Test",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        context.Users.Add(testUser);
+        await context.SaveChangesAsync();
+
+        // Now create the refresh token for the existing user.
         var storedToken = new RefreshToken
         {
-            UserId = 1,
+            UserId = testUser.Id,
             TokenHash = "valid-hash",
             ExpiresAt = DateTime.UtcNow.AddDays(7)
         };
@@ -90,6 +115,10 @@ public class AuthenticationServiceLogoutTests
         await context.SaveChangesAsync();
 
         var familyLock = new Mock<IRefreshTokenFamilyLock>();
+
+        familyLock
+            .Setup(x => x.AcquireAsync(It.IsAny<Guid>()))
+            .Returns(Task.CompletedTask);
 
         var service = new AuthenticationService(
             userManager.Object,
@@ -105,9 +134,15 @@ public class AuthenticationServiceLogoutTests
             RefreshToken = "valid-token"
         });
 
+        await context.Entry(storedToken).ReloadAsync();
+
         Assert.True(result);
         Assert.NotNull(storedToken.RevokedAt);
         Assert.False(storedToken.IsActive);
+
+        familyLock.Verify(
+            x => x.AcquireAsync(storedToken.FamilyId),
+            Times.Once);
     }
 
     private static Mock<UserManager<ApplicationUser>> CreateUserManager()
