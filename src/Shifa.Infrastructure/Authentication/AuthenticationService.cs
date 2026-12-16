@@ -18,6 +18,7 @@ public class AuthenticationService : IAuthenticationService
     private readonly JwtOptions _jwtOptions;
     private readonly ShifaDbContext _context;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IRefreshTokenFamilyLock _refreshTokenFamilyLock;
 
     public AuthenticationService(
         UserManager<ApplicationUser> userManager,
@@ -33,6 +34,7 @@ public class AuthenticationService : IAuthenticationService
         _jwtOptions = jwtOptions.Value;
         _context = context;
         _signInManager = signInManager;
+        _refreshTokenFamilyLock = refreshTokenFamilyLock;
     }
 
     public async Task<AuthenticationResponse?> LoginAsync(
@@ -207,7 +209,7 @@ public class AuthenticationService : IAuthenticationService
             await _context.Database.BeginTransactionAsync();
 
         // Lock this token family to serialize Refresh and Logout.
-        await AcquireRefreshTokenFamilyLockAsync(storedToken.FamilyId);
+        await _refreshTokenFamilyLock.AcquireAsync(storedToken.FamilyId);
 
         // Reload the token after acquiring the lock.
         storedToken = await _context.RefreshTokens
@@ -380,7 +382,7 @@ public class AuthenticationService : IAuthenticationService
             await _context.Database.BeginTransactionAsync();
 
         // Use the same family lock as RefreshTokenAsync.
-        await AcquireRefreshTokenFamilyLockAsync(token.FamilyId);
+        await _refreshTokenFamilyLock.AcquireAsync(token.FamilyId);
 
         // Reload after acquiring the lock.
         token = await _context.RefreshTokens

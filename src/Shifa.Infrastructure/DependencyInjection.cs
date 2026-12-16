@@ -45,6 +45,9 @@ public static class DependencyInjection
             options.UseNpgsql(
                 configuration.GetConnectionString("DefaultConnection")));
 
+        services.AddScoped<
+            IRefreshTokenFamilyLock,
+            PostgreSqlRefreshTokenFamilyLock>();
         // ASP.NET Core Identity
         services.AddIdentity<ApplicationUser, IdentityRole<int>>(options =>
         {
