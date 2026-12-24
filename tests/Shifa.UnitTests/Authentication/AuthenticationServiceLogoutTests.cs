@@ -166,4 +166,120 @@ public class AuthenticationServiceLogoutTests
             Mock.Of<Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider>(),
             Mock.Of<IUserConfirmation<ApplicationUser>>());
     }
+
+    [Fact]
+    public async Task LogoutAsync_ShouldRevokeAllActiveTokensInSameFamily_AndKeepOtherFamiliesActive()
+    {
+        var userManager = CreateUserManager();
+        var signInManager = CreateSignInManager(userManager.Object);
+
+        var refreshService = new Mock<IRefreshTokenService>();
+        refreshService
+            .Setup(x => x.HashToken("family-token"))
+            .Returns("family-token-hash");
+
+        var jwtService = new Mock<IJwtTokenService>();
+        var options = Options.Create(new JwtOptions());
+
+        await using var connection = new SqliteConnection(
+            "Data Source=:memory:");
+
+        await connection.OpenAsync();
+
+        var dbOptions = new DbContextOptionsBuilder<ShifaDbContext>()
+            .UseSqlite(connection)
+            .Options;
+
+        await using var context = new ShifaDbContext(dbOptions);
+
+        await context.Database.EnsureCreatedAsync();
+
+        var user = new ApplicationUser
+        {
+            Id = 1,
+            UserName = "logout.family",
+            NormalizedUserName = "LOGOUT.FAMILY",
+            Email = "logout.family@shifa.test",
+            NormalizedEmail = "LOGOUT.FAMILY@SHIFA.TEST",
+            FirstName = "Logout",
+            LastName = "Family",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+
+        var familyId = Guid.NewGuid();
+        var otherFamilyId = Guid.NewGuid();
+
+        context.RefreshTokens.AddRange(
+            new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = "family-token-hash",
+                FamilyId = familyId,
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            },
+            new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = "second-family-token-hash",
+                FamilyId = familyId,
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            },
+            new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = "other-family-token-hash",
+                FamilyId = otherFamilyId,
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            });
+
+        await context.SaveChangesAsync();
+
+        var familyLock = new Mock<IRefreshTokenFamilyLock>();
+
+        familyLock
+            .Setup(x => x.AcquireAsync(familyId))
+            .Returns(Task.CompletedTask);
+
+        var service = new AuthenticationService(
+            userManager.Object,
+            jwtService.Object,
+            refreshService.Object,
+            familyLock.Object,
+            options,
+            context,
+            signInManager.Object);
+
+        var result = await service.LogoutAsync(new LogoutRequest
+        {
+            RefreshToken = "family-token"
+        });
+
+        var tokens = await context.RefreshTokens
+            .AsNoTracking()
+            .ToListAsync();
+
+        var familyTokens = tokens
+            .Where(x => x.FamilyId == familyId)
+            .ToList();
+
+        var otherFamilyToken = tokens
+            .Single(x => x.FamilyId == otherFamilyId);
+
+        Assert.True(result);
+
+        Assert.Equal(2, familyTokens.Count);
+        Assert.All(familyTokens, token =>
+            Assert.NotNull(token.RevokedAt));
+
+        Assert.Null(otherFamilyToken.RevokedAt);
+        Assert.True(otherFamilyToken.IsActive);
+
+        familyLock.Verify(
+            x => x.AcquireAsync(familyId),
+            Times.Once);
+    }
 }
