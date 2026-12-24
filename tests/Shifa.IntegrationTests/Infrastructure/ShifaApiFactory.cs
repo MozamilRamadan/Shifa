@@ -11,6 +11,7 @@ public sealed class ShifaApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
 
+
         builder.ConfigureAppConfiguration((_, configuration) =>
         {
             var connectionString =
@@ -26,18 +27,13 @@ public sealed class ShifaApiFactory : WebApplicationFactory<Program>
             configuration.AddInMemoryCollection(
                 new Dictionary<string, string?>
                 {
-                    ["ConnectionStrings:DefaultConnection"] =
-                        connectionString,
+                    ["ConnectionStrings:DefaultConnection"] = connectionString,
 
-                    ["Jwt:SecretKey"] =
-                        new string('T', 64),
-
+                    ["Jwt:SecretKey"] = new string('T', 64),
                     ["Jwt:Issuer"] = "Shifa.IntegrationTests",
                     ["Jwt:Audience"] = "Shifa.IntegrationTests",
 
-                    ["AdminSeed:Email"] =
-                        "integration.admin@shifa.local",
-
+                    ["AdminSeed:Email"] = "integration.admin@shifa.local",
                     ["AdminSeed:Password"] = "TestAdmin123",
                     ["AdminSeed:FirstName"] = "Integration",
                     ["AdminSeed:LastName"] = "Admin",
@@ -47,5 +43,7 @@ public sealed class ShifaApiFactory : WebApplicationFactory<Program>
                     ["Cloudinary:ApiSecret"] = "integration-tests"
                 });
         });
+
+
     }
 }
