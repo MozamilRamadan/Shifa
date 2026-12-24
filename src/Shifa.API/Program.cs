@@ -10,6 +10,8 @@ using Shifa.Infrastructure.Identity;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using Shifa.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -173,6 +175,17 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 
+// Apply migrations automatically in integration tests only.
+if (app.Environment.IsEnvironment("Testing"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<ShifaDbContext>();
+
+    await dbContext.Database.MigrateAsync();
+}
+
 // HTTP Pipeline
 if (app.Environment.IsDevelopment())
 {
@@ -200,3 +213,5 @@ await AdminSeeder.SeedAsync(
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }
