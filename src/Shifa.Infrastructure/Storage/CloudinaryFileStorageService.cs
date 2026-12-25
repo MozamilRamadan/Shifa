@@ -10,10 +10,14 @@ namespace Shifa.Infrastructure.Storage;
 public class CloudinaryFileStorageService : IFileStorageService
 {
     private const string Folder = "shifa/medical-files";
+    private const long MaxFileSize = 20 * 1024 * 1024;
 
     private readonly Cloudinary _cloudinary;
     private readonly HttpClient _httpClient;
-    public CloudinaryFileStorageService(CloudinarySettings settings, HttpClient httpClient)
+
+    public CloudinaryFileStorageService(
+        CloudinarySettings settings,
+        HttpClient httpClient)
     {
         _httpClient = httpClient;
 
@@ -50,7 +54,6 @@ public class CloudinaryFileStorageService : IFileStorageService
         if (string.IsNullOrWhiteSpace(extension))
             throw new ArgumentException("File extension is required.");
 
-        // Do not use the original filename as the storage identifier.
         var publicId = $"{Folder}/{Guid.NewGuid():N}{extension}";
 
         var uploadParams = new RawUploadParams
@@ -58,9 +61,7 @@ public class CloudinaryFileStorageService : IFileStorageService
             File = new FileDescription(
                 Path.GetFileName(fileName),
                 fileStream),
-
             PublicId = publicId,
-
             Type = "authenticated"
         };
 
@@ -84,8 +85,8 @@ public class CloudinaryFileStorageService : IFileStorageService
     }
 
     public async Task<Stream> DownloadAsync(
-    string storageIdentifier,
-    CancellationToken cancellationToken = default)
+        string storageIdentifier,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -97,13 +98,11 @@ public class CloudinaryFileStorageService : IFileStorageService
         var fileUrl = _cloudinary.DownloadPrivate(
             storageIdentifier,
             attachment: true,
-            format: "pdf",
             type: "authenticated",
             expiresAt: DateTimeOffset.UtcNow
                 .AddMinutes(5)
                 .ToUnixTimeSeconds(),
             resourceType: "raw");
-
 
         using var response = await _httpClient.GetAsync(
             fileUrl,
@@ -112,9 +111,7 @@ public class CloudinaryFileStorageService : IFileStorageService
 
         response.EnsureSuccessStatusCode();
 
-        const long maxFileSize = 20 * 1024 * 1024;
-
-        if (response.Content.Headers.ContentLength > maxFileSize)
+        if (response.Content.Headers.ContentLength > MaxFileSize)
             throw new InvalidOperationException(
                 "The requested file exceeds the maximum allowed size.");
 
@@ -135,7 +132,7 @@ public class CloudinaryFileStorageService : IFileStorageService
             {
                 totalBytes += bytesRead;
 
-                if (totalBytes > maxFileSize)
+                if (totalBytes > MaxFileSize)
                     throw new InvalidOperationException(
                         "The requested file exceeds the maximum allowed size.");
 
@@ -159,13 +156,16 @@ public class CloudinaryFileStorageService : IFileStorageService
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(storageIdentifier))
-            throw new ArgumentException("Storage identifier is required.");
+            throw new ArgumentException(
+                "Storage identifier is required.",
+                nameof(storageIdentifier));
 
         if (!storageIdentifier.StartsWith(
                 $"{Folder}/",
                 StringComparison.Ordinal))
         {
-            throw new ArgumentException("Invalid storage identifier.");
+            throw new ArgumentException(
+                "Invalid storage identifier.");
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -182,6 +182,15 @@ public class CloudinaryFileStorageService : IFileStorageService
         {
             throw new InvalidOperationException(
                 $"Cloudinary deletion failed: {deleteResult.Error.Message}");
+        }
+
+        var result = deleteResult.Result?.ToString();
+
+        if (!string.Equals(result, "ok", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(result, "not found", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"Cloudinary deletion returned an unexpected result: {result ?? "null"}.");
         }
     }
 }
