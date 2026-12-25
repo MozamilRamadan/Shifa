@@ -197,4 +197,89 @@ public class AuthorizationIntegrationTests
             response.StatusCode);
     }
 
+
+    [Fact]
+    public async Task PatientRecords_AsOwner_ShouldReturnSuccess()
+    {
+        using var factory = new ShifaApiFactory();
+        using var client = factory.CreateClient();
+
+        const string password = "StrongPass123!";
+        var email = $"owner.{Guid.NewGuid():N}@example.test";
+
+        var registerResponse = await client.PostAsJsonAsync(
+            "/api/Authentication/register",
+            new
+            {
+                firstName = "Integration",
+                lastName = "Patient",
+                email,
+                password,
+                confirmPassword = password
+            });
+
+        var registerBody =
+            await registerResponse.Content.ReadAsStringAsync();
+
+        Assert.True(
+            registerResponse.StatusCode == HttpStatusCode.OK,
+            $"Registration failed: {registerBody}");
+
+        int userId;
+
+        using (var json = JsonDocument.Parse(registerBody))
+        {
+            userId = json.RootElement
+                .GetProperty("userId")
+                .GetInt32();
+        }
+
+        int patientId;
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider
+                .GetRequiredService<ShifaDbContext>();
+
+            patientId = await dbContext.Patients
+                .Where(p => p.UserId == userId)
+                .Select(p => p.Id)
+                .SingleAsync();
+        }
+
+        var loginResponse = await client.PostAsJsonAsync(
+            "/api/Authentication/login",
+            new
+            {
+                email,
+                password
+            });
+
+        var loginBody =
+            await loginResponse.Content.ReadAsStringAsync();
+
+        Assert.True(
+            loginResponse.StatusCode == HttpStatusCode.OK,
+            $"Login failed: {loginBody}");
+
+        using var loginJson = JsonDocument.Parse(loginBody);
+
+        var accessToken = loginJson.RootElement
+            .GetProperty("accessToken")
+            .GetString();
+
+        Assert.False(string.IsNullOrWhiteSpace(accessToken));
+
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", accessToken);
+
+        var response = await client.GetAsync(
+            $"/api/MedicalRecords/patient/{patientId}");
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            response.StatusCode);
+    }
+
+
 }
