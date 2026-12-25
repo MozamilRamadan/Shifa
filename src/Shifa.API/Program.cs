@@ -149,7 +149,10 @@ builder.Services.AddRateLimiter(options =>
                           ?? "unknown",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 5,
+                PermitLimit = builder.Environment.IsEnvironment("Testing")
+                ? 1000
+                : 5,
+
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
                 AutoReplenishment = true
