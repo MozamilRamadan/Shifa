@@ -347,7 +347,9 @@ public class PermissionsIntegrationTests : IClassFixture<ShifaApiFactory>
 
         using var profileJson = JsonDocument.Parse(profileBody);
 
-        var doctorId = profileJson.RootElement.GetProperty("id").GetInt32();
+        var doctorId = profileJson.RootElement
+            .GetProperty("doctorId")
+            .GetInt32();
 
         using var adminClient = await LoginAsync(
             "integration.admin@shifa.local",
