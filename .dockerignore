@@ -1,0 +1,12 @@
+
+.git
+.gitignore
+.vs
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+**/*.suo
+
+tests/
+Shifa.AdminPortal/
