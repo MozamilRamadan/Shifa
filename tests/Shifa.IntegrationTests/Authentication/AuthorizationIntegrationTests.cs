@@ -1,9 +1,12 @@
 ﻿
+using Microsoft.Extensions.DependencyInjection;
+using Shifa.Infrastructure.Persistence;
+using Shifa.IntegrationTests.Infrastructure;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Shifa.IntegrationTests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 namespace Shifa.IntegrationTests.Authorization;
 
@@ -105,4 +108,93 @@ public class AuthorizationIntegrationTests
             HttpStatusCode.OK,
             response.StatusCode);
     }
+
+
+    [Fact]
+    public async Task PatientRecords_AsAnotherPatient_ShouldReturnForbidden()
+    {
+        using var factory = new ShifaApiFactory();
+        using var client = factory.CreateClient();
+
+        const string password = "StrongPass123!";
+
+        async Task<int> RegisterPatient(string email)
+        {
+            var response = await client.PostAsJsonAsync(
+                "/api/Authentication/register",
+                new
+                {
+                    firstName = "Integration",
+                    lastName = "Patient",
+                    email,
+                    password,
+                    confirmPassword = password
+                });
+
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.True(
+                response.StatusCode == HttpStatusCode.OK,
+                $"Registration failed: {body}");
+
+            using var json = JsonDocument.Parse(body);
+
+            return json.RootElement
+                .GetProperty("userId")
+                .GetInt32();
+        }
+
+        var firstEmail = $"owner.{Guid.NewGuid():N}@example.test";
+        var secondEmail = $"other.{Guid.NewGuid():N}@example.test";
+
+        await RegisterPatient(firstEmail);
+        var secondUserId = await RegisterPatient(secondEmail);
+
+        int secondPatientId;
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider
+                .GetRequiredService<ShifaDbContext>();
+
+            secondPatientId = await dbContext.Patients
+                .Where(p => p.UserId == secondUserId)
+                .Select(p => p.Id)
+                .SingleAsync();
+        }
+
+        var loginResponse = await client.PostAsJsonAsync(
+            "/api/Authentication/login",
+            new
+            {
+                email = firstEmail,
+                password
+            });
+
+        var loginBody = await loginResponse.Content.ReadAsStringAsync();
+
+        Assert.True(
+            loginResponse.StatusCode == HttpStatusCode.OK,
+            $"Login failed: {loginBody}");
+
+        using var loginJson = JsonDocument.Parse(loginBody);
+
+        var accessToken = loginJson.RootElement
+            .GetProperty("accessToken")
+            .GetString();
+
+        Assert.False(string.IsNullOrWhiteSpace(accessToken));
+
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer", accessToken);
+
+        var response = await client.GetAsync(
+            $"/api/MedicalRecords/patient/{secondPatientId}");
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+    }
+
 }
