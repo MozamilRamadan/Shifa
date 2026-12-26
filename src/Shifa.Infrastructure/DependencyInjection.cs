@@ -75,13 +75,8 @@ public static class DependencyInjection
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddDataProtection()
             .SetApplicationName("Shifa")
-            .PersistKeysToFileSystem(
-                new DirectoryInfo(
-                    Path.Combine(
-                        Environment.GetFolderPath(
-                            Environment.SpecialFolder.LocalApplicationData),
-                        "Shifa",
-                        "DataProtectionKeys")));
+            .PersistKeysToDbContext<ShifaDbContext>();
+
         // Medical Records
         services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
         services.AddScoped<IMedicalRecordService, MedicalRecordService>();

@@ -10,17 +10,21 @@ using Shifa.Domain.Entities.Patients;
 using Shifa.Domain.Entities.Permissions;
 using Shifa.Infrastructure.Identity;
 using Shifa.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 
 namespace Shifa.Infrastructure.Persistence;
 
 public class ShifaDbContext
-    : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>
+    : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>,
+      IDataProtectionKeyContext
 {
     public ShifaDbContext(DbContextOptions<ShifaDbContext> options)
         : base(options)
     {
     }
 
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
+    = null!;
     public DbSet<Patient> Patients => Set<Patient>();
     public DbSet<Doctor> Doctors => Set<Doctor>();
     public DbSet<MedicalRecord> MedicalRecords => Set<MedicalRecord>();
