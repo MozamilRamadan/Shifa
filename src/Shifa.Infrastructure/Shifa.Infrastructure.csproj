@@ -1,6 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <Compile Include="Storage\hostLogs.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Shifa.Domain\Shifa.Domain.csproj" />
     <ProjectReference Include="..\Shifa.Application\Shifa.Application.csproj" />
   </ItemGroup>
