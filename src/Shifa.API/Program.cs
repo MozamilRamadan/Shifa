@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using Shifa.API.Authorization;
 using Shifa.API.Exceptions;
@@ -49,24 +50,44 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Forwarded Headers for Render
+if (builder.Environment.IsProduction())
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders =
+            ForwardedHeaders.XForwardedFor |
+            ForwardedHeaders.XForwardedProto;
+
+        // Render uses dynamic proxy addresses.
+        // The application port is not directly exposed to the internet.
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+}
+
+builder.Services.AddHealthChecks();
+
 builder.Services.AddOpenApi();
 
 builder.Services.AddSwaggerGen(options =>
 {
-    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
-    {
-        Name = "Authorization",
-        Type = Microsoft.OpenApi.SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
-        In = Microsoft.OpenApi.ParameterLocation.Header,
-        Description = "Enter your JWT token."
-    });
+    options.AddSecurityDefinition("Bearer",
+        new Microsoft.OpenApi.OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            In = Microsoft.OpenApi.ParameterLocation.Header,
+            Description = "Enter your JWT token."
+        });
 
     options.AddSecurityRequirement(document =>
         new Microsoft.OpenApi.OpenApiSecurityRequirement
         {
-            [new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer", document)] = []
+            [new Microsoft.OpenApi.OpenApiSecuritySchemeReference(
+                "Bearer", document)] = []
         });
 });
 
@@ -154,7 +175,8 @@ builder.Services
 
                 if (user is null || !user.IsActive)
                 {
-                    context.Fail("Account is inactive or no longer exists.");
+                    context.Fail(
+                        "Account is inactive or no longer exists.");
                 }
             }
         };
@@ -162,17 +184,20 @@ builder.Services
 
 builder.Services.AddRateLimiter(options =>
 {
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
 
     options.AddPolicy("Auth", context =>
         RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: context.Connection.RemoteIpAddress?.ToString()
-                          ?? "unknown",
+            partitionKey:
+                context.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = builder.Environment.IsEnvironment("Testing")
-                    ? 1000
-                    : 5,
+                PermitLimit =
+                    builder.Environment.IsEnvironment("Testing")
+                        ? 1000
+                        : 5,
 
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
@@ -180,24 +205,32 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
-builder.Services.AddScoped<IAuthorizationHandler, PatientOwnerOrAdminHandler>();
+builder.Services.AddScoped<
+    IAuthorizationHandler,
+    PatientOwnerOrAdminHandler>();
 
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("PatientOwnerOrAdmin", policy =>
     {
         policy.RequireAuthenticatedUser();
-        policy.AddRequirements(new PatientOwnerOrAdminRequirement());
+        policy.AddRequirements(
+            new PatientOwnerOrAdminRequirement());
     });
 });
 
 builder.Services.AddProblemDetails();
-
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
+
+// Forwarded Headers must run before HTTPS redirection.
+if (app.Environment.IsProduction())
+{
+    app.UseForwardedHeaders();
+}
 
 // Apply migrations automatically in integration tests only.
 if (app.Environment.IsEnvironment("Testing"))
@@ -210,10 +243,18 @@ if (app.Environment.IsEnvironment("Testing"))
     await dbContext.Database.MigrateAsync();
 }
 
-// HTTP Pipeline
+// OpenAPI endpoint in Development only.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+}
+
+// Swagger only in Development and Testing.
+if (app.Environment.IsDevelopment() ||
+    app.Environment.IsEnvironment("Testing"))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 using (var scope = app.Services.CreateScope())
@@ -224,8 +265,6 @@ using (var scope = app.Services.CreateScope())
     await IdentitySeeder.SeedRolesAsync(roleManager);
 }
 
-app.UseSwagger();
-app.UseSwaggerUI();
 app.UseHttpsRedirection();
 app.UseCors("AdminPortal");
 app.UseRateLimiter();
@@ -237,6 +276,8 @@ await AdminSeeder.SeedAsync(
     app.Configuration);
 
 app.MapControllers();
+
+app.MapHealthChecks("/health");
 
 app.Run();
 

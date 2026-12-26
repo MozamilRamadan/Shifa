@@ -2,28 +2,26 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 
 namespace Shifa.IntegrationTests.Infrastructure;
 
 public sealed class ShifaApiFactory : WebApplicationFactory<Program>
 {
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    protected override IHost CreateHost(IHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        var connectionString =
+            Environment.GetEnvironmentVariable(
+                "SHIFA_TEST_CONNECTION_STRING");
 
-
-        builder.ConfigureAppConfiguration((_, configuration) =>
+        if (string.IsNullOrWhiteSpace(connectionString))
         {
-            var connectionString =
-                Environment.GetEnvironmentVariable(
-                    "SHIFA_TEST_CONNECTION_STRING");
+            throw new InvalidOperationException(
+                "SHIFA_TEST_CONNECTION_STRING is not configured.");
+        }
 
-            if (string.IsNullOrWhiteSpace(connectionString))
-            {
-                throw new InvalidOperationException(
-                    "SHIFA_TEST_CONNECTION_STRING is not configured.");
-            }
-
+        builder.ConfigureHostConfiguration(configuration =>
+        {
             configuration.AddInMemoryCollection(
                 new Dictionary<string, string?>
                 {
@@ -44,6 +42,11 @@ public sealed class ShifaApiFactory : WebApplicationFactory<Program>
                 });
         });
 
+        return base.CreateHost(builder);
+    }
 
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
     }
 }
