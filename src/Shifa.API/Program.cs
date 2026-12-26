@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -18,16 +19,36 @@ var builder = WebApplication.CreateBuilder(args);
 // Controllers
 builder.Services.AddControllers();
 
+// CORS
+var allowedOrigins = new List<string>();
+
+var adminPortalOrigin =
+    builder.Configuration["Cors:AdminPortalOrigin"];
+
+if (!string.IsNullOrWhiteSpace(adminPortalOrigin))
+{
+    allowedOrigins.Add(adminPortalOrigin.TrimEnd('/'));
+}
+
+if (builder.Environment.IsDevelopment())
+{
+    allowedOrigins.Add("http://localhost:5173");
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AdminPortal", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(
+                allowedOrigins
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray())
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
+
 builder.Services.AddOpenApi();
 
 builder.Services.AddSwaggerGen(options =>
@@ -48,6 +69,7 @@ builder.Services.AddSwaggerGen(options =>
             [new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer", document)] = []
         });
 });
+
 // Infrastructure
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -80,16 +102,16 @@ builder.Services
 
 builder.Services
     .AddAuthentication(options =>
-{
-options.DefaultAuthenticateScheme =
-    JwtBearerDefaults.AuthenticationScheme;
+    {
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
 
-options.DefaultChallengeScheme =
-    JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
 
-options.DefaultScheme =
-    JwtBearerDefaults.AuthenticationScheme;
-})
+        options.DefaultScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -108,7 +130,6 @@ options.DefaultScheme =
                     builder.Configuration["Jwt:SecretKey"]!)),
 
             ClockSkew = TimeSpan.FromSeconds(30)
-
         };
 
         options.Events = new JwtBearerEvents
@@ -150,8 +171,8 @@ builder.Services.AddRateLimiter(options =>
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = builder.Environment.IsEnvironment("Testing")
-                ? 1000
-                : 5,
+                    ? 1000
+                    : 5,
 
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
@@ -210,9 +231,11 @@ app.UseCors("AdminPortal");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+
 await AdminSeeder.SeedAsync(
     app.Services,
     app.Configuration);
+
 app.MapControllers();
 
 app.Run();
